@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 207 64% 23%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 207 64% 23%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 207 64% 23%;
+
+    --primary: 207 64% 23%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 0 0% 94%;
+    --secondary-foreground: 207 64% 23%;
+
+    --muted: 0 0% 94%;
+    --muted-foreground: 207 30% 50%;
+
+    --accent: 140 54% 59%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 0 0% 90%;
+    --input: 0 0% 90%;
+    --ring: 140 54% 59%;
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 207 64% 23%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 140 54% 59%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 207 64% 28%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 207 64% 28%;
+    --sidebar-ring: 140 54% 59%;
+
+    --gradient-hero: linear-gradient(135deg, hsl(207 64% 23% / 0.95), hsl(207 64% 15% / 0.98));
+    --gradient-accent: linear-gradient(135deg, hsl(140 54% 59%), hsl(140 54% 69%));
+    --shadow-glow: 0 0 40px hsl(140 54% 59% / 0.3);
+  }
+
+  .dark {
+    --background: 207 64% 10%;
+    --foreground: 0 0% 100%;
+
+    --card: 207 64% 15%;
+    --card-foreground: 0 0% 100%;
+
+    --popover: 207 64% 15%;
+    --popover-foreground: 0 0% 100%;
+
+    --primary: 140 54% 59%;
+    --primary-foreground: 207 64% 23%;
+
+    --secondary: 207 64% 20%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 207 64% 20%;
+    --muted-foreground: 0 0% 70%;
+
+    --accent: 140 54% 59%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 207 64% 25%;
+    --input: 207 64% 25%;
+    --ring: 140 54% 59%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}

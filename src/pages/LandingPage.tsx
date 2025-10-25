@@ -1,0 +1,764 @@
+import { useEffect, useState, useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import { motion, useScroll, useTransform, useSpring, useInView } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { 
+  Heart, 
+  Users, 
+  TrendingUp, 
+  HandHeart, 
+  Building2, 
+  Coins, 
+  ArrowRight,
+  Target,
+  Shield,
+  Globe,
+  Lightbulb,
+  BookOpen,
+  PlayCircle,
+  Star,
+  Award,
+  Clock,
+  CheckCircle
+} from "lucide-react";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import communityImg from "@/assets/community.jpg";
+import volunteerImg from "@/assets/volunteer.jpg";
+import donateImg from "@/assets/donate.jpg";
+
+// WhatWeDoSection Component with Vertical Scroll Animation
+const WhatWeDoSection = () => {
+  const sectionRef = useRef(null);
+  const containerRef = useRef(null);
+  const isInView = useInView(sectionRef, {
+    amount: 0.3,
+    once: false
+  });
+  
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end end"]
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001
+  });
+
+  const services = [
+    {
+      title: "Volunteer Matching",
+      description: "Connect volunteers with organizations that need their specific skills and availability.",
+      features: ["Skill-based matching", "Flexible scheduling", "Local & remote opportunities"]
+    },
+    {
+      title: "Donation Platform",
+      description: "Secure and transparent donation system with real-time impact tracking.",
+      features: ["100% transparency", "Tax receipts", "Impact reports"]
+    },
+    {
+      title: "NGO Support",
+      description: "Tools and resources for organizations to manage volunteers and campaigns effectively.",
+      features: ["Campaign management", "Volunteer coordination", "Analytics dashboard"]
+    },
+    {
+      title: "Impact Analytics",
+      description: "Comprehensive tracking and reporting of social impact metrics.",
+      features: ["Real-time metrics", "Impact visualization", "Progress tracking"]
+    },
+    {
+      title: "Community Building",
+      description: "Foster connections and collaborations between like-minded changemakers.",
+      features: ["Networking events", "Collaborative projects", "Knowledge sharing"]
+    },
+    {
+      title: "Impact Certification",
+      description: "Recognize and certify the social impact created by volunteers and organizations.",
+      features: ["Digital badges", "Verified impact", "Professional recognition"]
+    }
+  ];
+
+  return (
+    <section 
+      id="what-we-do-animated" 
+      ref={sectionRef}
+      className="relative min-h-screen bg-white py-20 overflow-hidden"
+    >
+      {/* Fixed Background - White background */}
+      <div className="absolute inset-0 bg-white z-0" />
+      
+      {/* Focus Zone Indicator - Only shows when section is in view */}
+      <AnimatedFocusZone isVisible={isInView} />
+
+      {/* Animated Content Container */}
+      <div 
+        ref={containerRef}
+        className="relative z-20 pt-80 pb-80"
+      >
+        <motion.div
+          style={{ y: useTransform(smoothProgress, [0, 1], [0, -1200]) }}
+          className="space-y-64"
+        >
+          {services.map((service, index) => (
+            <ScrollTextItem
+              key={service.title}
+              title={service.title}
+              description={service.description}
+              features={service.features}
+              index={index}
+              totalItems={services.length}
+            />
+          ))}
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+// Animated Focus Zone Component
+const AnimatedFocusZone = ({ isVisible }) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: isVisible ? 1 : 0 }}
+      transition={{ duration: 0.5 }}
+      className="fixed top-1/2 left-0 right-0 h-2/3 border-t-2 border-b-2 border-green-500/30 z-10 pointer-events-none transform -translate-y-1/2"
+      style={{ display: isVisible ? 'block' : 'none' }}
+    >
+      <motion.div
+        animate={{ opacity: [0.3, 0.7, 0.3] }}
+        transition={{ duration: 2, repeat: Infinity }}
+        className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-green-500/50 text-sm font-mono"
+      >
+        FOCUS ZONE
+      </motion.div>
+    </motion.div>
+  );
+};
+
+// Individual Scroll Text Item Component
+const ScrollTextItem = ({ title, description, features, index, totalItems }) => {
+  const itemRef = useRef(null);
+  
+  const { scrollYProgress } = useScroll({
+    target: itemRef,
+    offset: ["start 0.7", "end 0.3"] // Fixed: triggers when entering/leaving focus zone
+  });
+
+  // Animation values based on scroll position - BLACK & GREEN
+  // Wider range for better timing across screen sizes
+  const scale = useTransform(scrollYProgress, [0.1, 0.5, 0.9], [0.8, 1.15, 0.8]);
+  const opacity = useTransform(scrollYProgress, [0.1, 0.5, 0.9], [0.3, 1, 0.3]);
+  const color = useTransform(
+    scrollYProgress,
+    [0.1, 0.5, 0.9],
+    ["#000000", "#22c55e", "#000000"] // Black -> Green -> Black
+  );
+  const blur = useTransform(scrollYProgress, [0.1, 0.5, 0.9], ["blur(8px)", "blur(0px)", "blur(8px)"]);
+  const glow = useTransform(
+    scrollYProgress,
+    [0.1, 0.5, 0.9],
+    [
+      "0 0 0px rgba(34, 197, 94, 0)",
+      "0 0 25px rgba(34, 197, 94, 0.8)",
+      "0 0 0px rgba(34, 197, 94, 0)"
+    ]
+  );
+
+  // Adjusted timing for description and features
+  const descOpacity = useTransform(scrollYProgress, [0.2, 0.5, 0.8], [0, 1, 0]);
+  const descScale = useTransform(scrollYProgress, [0.2, 0.5, 0.8], [0.9, 1, 0.9]);
+  
+  const featuresOpacity = useTransform(scrollYProgress, [0.25, 0.5, 0.75], [0, 1, 0]);
+  const featuresScale = useTransform(scrollYProgress, [0.25, 0.5, 0.75], [0.8, 1, 0.8]);
+
+  return (
+    <motion.div
+      ref={itemRef}
+      className="flex flex-col items-center justify-center min-h-[70vh] text-center px-4"
+      style={{
+        filter: blur,
+      }}
+    >
+      {/* Main Title */}
+      <motion.h3
+        className="text-5xl md:text-7xl lg:text-8xl font-black mb-12 tracking-tight leading-tight"
+        style={{
+          scale,
+          opacity,
+          color,
+          textShadow: glow,
+        }}
+      >
+        {title}
+      </motion.h3>
+
+      {/* Description */}
+      <motion.p
+        className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto mb-10 leading-relaxed"
+        style={{
+          opacity: descOpacity,
+          scale: descScale,
+        }}
+      >
+        {description}
+      </motion.p>
+
+      {/* Features */}
+      <motion.div
+        className="flex flex-wrap justify-center gap-3 max-w-3xl mx-auto"
+        style={{
+          opacity: featuresOpacity,
+          scale: featuresScale,
+        }}
+      >
+        {features.map((feature, featureIndex) => (
+          <motion.span
+            key={feature}
+            className="px-3 py-2 bg-gray-100 rounded-full text-gray-700 text-sm border border-gray-200"
+            style={{
+              scale: useTransform(scrollYProgress, [0.25, 0.5, 0.75], [0.8, 1, 0.8]),
+            }}
+          >
+            {feature}
+          </motion.span>
+        ))}
+      </motion.div>
+
+      {/* Progress Indicator */}
+      <motion.div
+        className="absolute right-8 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm font-mono"
+        style={{
+          opacity: useTransform(scrollYProgress, [0.1, 0.5, 0.9], [0.3, 1, 0.3]),
+        }}
+      >
+        {String(index + 1).padStart(2, '0')}/{String(totalItems).padStart(2, '0')}
+      </motion.div>
+    </motion.div>
+  );
+};
+
+// Enhanced What We Do Section Wrapper
+const WhatWeDoSectionEnhanced = () => {
+  return (
+    <section id="what-we-do" className="relative">
+      {/* Section Header */}
+      <div className="relative z-30 bg-white py-20">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          viewport={{ once: true }}
+          className="text-center mb-16 container mx-auto px-4"
+        >
+          <h2 className="text-4xl md:text-5xl font-bold mb-4 text-gray-900">
+            What We Do
+          </h2>
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+            Our comprehensive platform connects all stakeholders in the social impact ecosystem
+          </p>
+        </motion.div>
+      </div>
+
+      {/* Animated Scroll Section */}
+      <WhatWeDoSection />
+
+      {/* Section Footer */}
+      <div className="relative z-30 bg-white py-20">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          viewport={{ once: true }}
+          className="text-center container mx-auto px-4"
+        >
+          <p className="text-lg text-gray-500 max-w-2xl mx-auto">
+            Scroll to explore our services and discover how we're transforming social impact
+          </p>
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+// Main Landing Page Component
+const LandingPage = () => {
+  const navigate = useNavigate();
+  const [displayText, setDisplayText] = useState("");
+  const fullText = "Together We Make a Difference";
+
+  useEffect(() => {
+    let index = 0;
+    const interval = setInterval(() => {
+      if (index <= fullText.length) {
+        setDisplayText(fullText.slice(0, index));
+        index++;
+      } else {
+        clearInterval(interval);
+      }
+    }, 100);
+    return () => clearInterval(interval);
+  }, []);
+
+  const stats = [
+    { icon: Users, value: "50K+", label: "Active Volunteers" },
+    { icon: Heart, value: "1M+", label: "Lives Impacted" },
+    { icon: TrendingUp, value: "$5M+", label: "Funds Raised" },
+    { icon: Building2, value: "500+", label: "Partner NGOs" },
+  ];
+
+  const categories = [
+    {
+      title: "Volunteer",
+      description: "Join events, make an impact, earn badges and recognition",
+      image: volunteerImg,
+      path: "/auth/role-selection?mode=signup&role=volunteer",
+      icon: HandHeart,
+    },
+    {
+      title: "Donate",
+      description: "Support causes you care about and track your impact",
+      image: donateImg,
+      path: "/donate",
+      icon: Coins,
+    },
+    {
+      title: "Create Impact",
+      description: "NGOs and companies can create campaigns and programs",
+      image: communityImg,
+      path: "/auth/role-selection?mode=signup&role=ngo",
+      icon: Building2,
+    },
+  ];
+
+  const aboutFeatures = [
+    {
+      icon: Target,
+      title: "Our Mission",
+      description: "To create a world where everyone has the opportunity to make a positive impact through accessible volunteering and donation platforms.",
+      color: "text-blue-500"
+    },
+    {
+      icon: Shield,
+      title: "Trust & Transparency",
+      description: "Every donation and volunteer hour is tracked and verified, ensuring complete transparency in our impact measurement.",
+      color: "text-green-500"
+    },
+    {
+      icon: Globe,
+      title: "Global Community",
+      description: "Connecting people across borders to create meaningful change in communities worldwide.",
+      color: "text-purple-500"
+    },
+    {
+      icon: Lightbulb,
+      title: "Innovation Driven",
+      description: "Leveraging technology to make social impact more accessible, measurable, and rewarding for everyone involved.",
+      color: "text-yellow-500"
+    }
+  ];
+
+  const guideSteps = [
+    {
+      step: "01",
+      icon: BookOpen,
+      title: "Sign Up & Choose Role",
+      description: "Create your account as a volunteer, donor, or organization. Tell us about your interests and skills.",
+      duration: "2 min"
+    },
+    {
+      step: "02",
+      icon: Target,
+      title: "Explore Opportunities",
+      description: "Browse through verified volunteering events, donation campaigns, and impact projects that match your interests.",
+      duration: "5 min"
+    },
+    {
+      step: "03",
+      icon: PlayCircle,
+      title: "Take Action",
+      description: "Join events, make donations, or create campaigns. Every action counts towards making a difference.",
+      duration: "Varies"
+    },
+    {
+      step: "04",
+      icon: Award,
+      title: "Track Your Impact",
+      description: "Monitor your progress, earn badges, and see the real-world impact of your contributions.",
+      duration: "Ongoing"
+    }
+  ];
+
+  const testimonials = [
+    {
+      name: "Sarah Chen",
+      role: "Regular Volunteer",
+      content: "This platform transformed how I contribute to my community. The badge system keeps me motivated!",
+      rating: 5
+    },
+    {
+      name: "Mike Rodriguez",
+      role: "NGO Director",
+      content: "We've doubled our volunteer engagement since joining. The management tools are incredible.",
+      rating: 5
+    },
+    {
+      name: "Emily Watson",
+      role: "Corporate Donor",
+      content: "Transparent impact tracking made our corporate social responsibility program so much more effective.",
+      rating: 4
+    }
+  ];
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Navbar />
+
+      {/* Hero Section - Normal static section with video */}
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+        {/* Video Background with Overlay */}
+        <div className="absolute inset-0 w-full h-full">
+          <video
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="w-full h-full object-cover"
+          >
+            <source src="/hero-video.mp4" type="video/mp4" />
+            {/* Fallback if video doesn't load */}
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-600 to-purple-600"></div>
+          </video>
+          {/* Overlay for better text readability */}
+          <div className="absolute inset-0 bg-black/40"></div>
+        </div>
+
+        {/* Content */}
+        <div className="relative z-10 container mx-auto px-4 text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+          >
+            <h1 className="text-5xl md:text-7xl font-bold text-white mb-6">
+              {displayText}
+              <span className="animate-pulse">|</span>
+            </h1>
+            <p className="text-xl md:text-2xl text-white/90 mb-8 max-w-2xl mx-auto backdrop-blur-sm bg-black/20 rounded-lg p-4">
+              Empowering communities through meaningful connections between volunteers, donors, and organizations
+            </p>
+            <div className="flex flex-wrap gap-4 justify-center">
+              <Button
+                size="lg"
+                className="bg-white text-black hover:bg-white/90 px-8 py-6 text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+                onClick={() => navigate("/auth/role-selection?mode=signup")}
+              >
+                Get Started
+                <ArrowRight className="ml-2 w-5 h-5" />
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                className="bg-white/10 backdrop-blur-sm border-white/30 text-white hover:bg-white/20 px-8 py-6 text-lg font-semibold transition-all duration-300"
+                onClick={() => navigate("/donate")}
+              >
+                Donate Now
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                className="bg-white/10 backdrop-blur-sm border-white/30 text-white hover:bg-white/20 px-8 py-6 text-lg font-semibold transition-all duration-300"
+                onClick={() => navigate("/about")}
+              >
+                Learn More
+              </Button>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Wave Animation at Bottom */}
+        <div className="absolute bottom-0 left-0 right-0 h-24 overflow-hidden">
+          <svg
+            className="w-full h-full"
+            viewBox="0 0 1440 100"
+            preserveAspectRatio="none"
+          >
+            <motion.path
+              animate={{
+                d: [
+                  "M0,50 Q360,0 720,50 T1440,50 L1440,100 L0,100 Z",
+                  "M0,50 Q360,100 720,50 T1440,50 L1440,100 L0,100 Z",
+                  "M0,50 Q360,0 720,50 T1440,50 L1440,100 L0,100 Z",
+                ],
+              }}
+              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+              fill="white"
+              opacity="0.3"
+            />
+          </svg>
+        </div>
+      </section>
+
+      {/* Stats Section - Normal static section */}
+      <section className="py-20 bg-white">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            {stats.map((stat, index) => (
+              <motion.div
+                key={stat.label}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ 
+                  delay: index * 0.1,
+                  type: "spring",
+                  stiffness: 100
+                }}
+                viewport={{ once: true, margin: "-50px" }}
+                whileHover={{ scale: 1.05 }}
+                className="text-center p-6 rounded-lg bg-gray-50 shadow-lg hover:shadow-xl transition-all duration-300 border"
+              >
+                <stat.icon className="w-12 h-12 mx-auto mb-4 text-green-600" />
+                <div className="text-4xl font-bold text-gray-900 mb-2">{stat.value}</div>
+                <div className="text-gray-600 font-medium">{stat.label}</div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* About Section - Normal static section */}
+      <section id="about" className="py-20 bg-gray-50">
+        <div className="container mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <h2 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
+              About Our Mission
+            </h2>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              We believe in the power of collective action to create lasting change in communities around the world.
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {aboutFeatures.map((feature, index) => (
+              <motion.div
+                key={feature.title}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1 }}
+                viewport={{ once: true }}
+                whileHover={{ y: -5 }}
+                className="text-center p-6 rounded-xl bg-white shadow-lg hover:shadow-xl transition-all duration-300 border"
+              >
+                <div className={`w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-blue-100 to-green-100 flex items-center justify-center ${feature.color}`}>
+                  <feature.icon className="w-8 h-8" />
+                </div>
+                <h3 className="text-xl font-bold mb-3 text-gray-900">{feature.title}</h3>
+                <p className="text-gray-600">{feature.description}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Guide Section - Normal static section */}
+      <section id="guide" className="py-20 bg-white">
+        <div className="container mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <h2 className="text-4xl md:text-5xl font-bold mb-4 text-gray-900">How It Works</h2>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              Getting started is simple. Follow these four easy steps to begin making a difference today.
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {guideSteps.map((step, index) => (
+              <motion.div
+                key={step.step}
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                transition={{ 
+                  delay: index * 0.2,
+                  type: "spring",
+                  stiffness: 100
+                }}
+                viewport={{ once: true }}
+                whileHover={{ scale: 1.05 }}
+                className="relative p-6 rounded-xl bg-gray-50 shadow-lg hover:shadow-xl transition-all duration-300 border group"
+              >
+                <div className="absolute -top-4 -left-4 w-12 h-12 bg-green-600 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg">
+                  {step.step}
+                </div>
+                <step.icon className="w-12 h-12 text-green-600 mb-4 mx-auto" />
+                <h3 className="text-xl font-bold mb-3 text-center text-gray-900">{step.title}</h3>
+                <p className="text-gray-600 mb-4 text-center">{step.description}</p>
+                <div className="flex items-center justify-center text-sm text-green-600 font-semibold">
+                  <Clock className="w-4 h-4 mr-1" />
+                  {step.duration}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ONLY What We Do Section has the special vertical scroll animation with WHITE background */}
+      <WhatWeDoSectionEnhanced />
+
+      {/* Categories Section - Normal static section */}
+      <section className="py-20 bg-gray-50">
+        <div className="container mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-12"
+          >
+            <h2 className="text-4xl font-bold mb-4 text-gray-900">How You Can Help</h2>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              Choose your path to making a difference in the world
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {categories.map((category, index) => (
+              <motion.div
+                key={category.title}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ 
+                  delay: index * 0.2,
+                  type: "spring",
+                  stiffness: 100
+                }}
+                viewport={{ once: true }}
+                whileHover={{ scale: 1.05, y: -5 }}
+                className="cursor-pointer group"
+                onClick={() => navigate(category.path)}
+              >
+                <Card className="overflow-hidden border-2 hover:border-green-600 transition-all h-full group-hover:shadow-xl">
+                  <div className="h-48 overflow-hidden">
+                    <motion.img
+                      src={category.image}
+                      alt={category.title}
+                      className="w-full h-full object-cover transition-transform group-hover:scale-110"
+                      whileHover={{ scale: 1.1 }}
+                      transition={{ duration: 0.3 }}
+                    />
+                  </div>
+                  <CardContent className="p-6">
+                    <category.icon className="w-12 h-12 text-green-600 mb-4" />
+                    <h3 className="text-2xl font-bold mb-2 text-gray-900">{category.title}</h3>
+                    <p className="text-gray-600 mb-4">{category.description}</p>
+                    <motion.div
+                      className="flex items-center text-green-600 font-semibold"
+                      whileHover={{ x: 5 }}
+                    >
+                      Get Started <ArrowRight className="ml-2 w-4 h-4" />
+                    </motion.div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials Section - Normal static section */}
+      <section className="py-20 bg-white">
+        <div className="container mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <h2 className="text-4xl md:text-5xl font-bold mb-4 text-gray-900">What People Say</h2>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              Hear from our community of volunteers, donors, and partners
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {testimonials.map((testimonial, index) => (
+              <motion.div
+                key={testimonial.name}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.2 }}
+                viewport={{ once: true }}
+                whileHover={{ y: -5 }}
+                className="p-6 rounded-xl bg-gray-50 shadow-lg hover:shadow-xl transition-all duration-300 border"
+              >
+                <div className="flex mb-4">
+                  {[...Array(5)].map((_, i) => (
+                    <Star
+                      key={i}
+                      className={`w-5 h-5 ${
+                        i < testimonial.rating
+                          ? "text-yellow-400 fill-current"
+                          : "text-gray-300"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <p className="text-gray-600 mb-6 italic">"{testimonial.content}"</p>
+                <div>
+                  <div className="font-bold text-gray-900">{testimonial.name}</div>
+                  <div className="text-sm text-gray-600">{testimonial.role}</div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section - Normal static section */}
+      <section className="py-20 bg-gradient-to-r from-blue-600 to-green-600 text-white">
+        <div className="container mx-auto px-4 text-center">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+          >
+            <h2 className="text-4xl md:text-5xl font-bold mb-6">Ready to Make an Impact?</h2>
+            <p className="text-xl mb-8 opacity-90 max-w-2xl mx-auto">
+              Join thousands of volunteers and donors creating positive change every day
+            </p>
+            <motion.div
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              <Button
+                size="lg"
+                className="bg-white text-black hover:bg-white/90 px-8 py-6 text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+                onClick={() => navigate("/auth/role-selection?mode=signup")}
+              >
+                Join Us Today
+                <ArrowRight className="ml-2 w-5 h-5" />
+              </Button>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default LandingPage;
