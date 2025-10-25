@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const NGOSchema= new mongoose.Schema({
+const ngoSchema= new mongoose.Schema({
     name:{
         type:String,    
         required:true,
@@ -25,5 +25,5 @@ const NGOSchema= new mongoose.Schema({
 
 })
 
-const NGO= mongoose.model("NGO", NGOSchema);
+const NGO= mongoose.model("NGO", ngoSchema);
 export default NGO;

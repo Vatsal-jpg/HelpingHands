@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const CompanySchema= new mongoose.Schema({
+const companySchema= new mongoose.Schema({
     name:{
         type:String,    
         required:true,
@@ -27,5 +27,5 @@ const CompanySchema= new mongoose.Schema({
     },
 })
 
-const Company= mongoose.model("Company", CompanySchema);
+const Company= mongoose.model("Company", companySchema);
 export default Company;

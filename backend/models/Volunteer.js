@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const VolunteerSchema= new mongoose.Schema({
+const volunteerSchema= new mongoose.Schema({
     name:{
         type:String,
         required:true,
@@ -24,6 +24,6 @@ const VolunteerSchema= new mongoose.Schema({
     },
 
 })
-const Volunteer= mongoose.model("Volunteer", VolunteerSchema);
+const Volunteer= mongoose.model("Volunteer", volunteerSchema);
 export default Volunteer;
 

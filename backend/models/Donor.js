@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const DonorSchema= new mongoose.Schema({
+const donorSchema= new mongoose.Schema({
     name:{
         type:String,
         required:true,
@@ -24,6 +24,6 @@ const DonorSchema= new mongoose.Schema({
     },
 
 })
-const Donor= mongoose.model("Donor", DonorSchema);
+const Donor= mongoose.model("Donor", donorSchema);
 export default Donor;
 
