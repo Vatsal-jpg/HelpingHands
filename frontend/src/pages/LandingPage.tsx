@@ -304,11 +304,11 @@ const LandingPage = () => {
   }, []);
 
   const stats = [
-    { icon: Users, value: "50K+", label: "Active Volunteers" },
-    { icon: Heart, value: "1M+", label: "Lives Impacted" },
-    { icon: TrendingUp, value: "$5M+", label: "Funds Raised" },
-    { icon: Building2, value: "500+", label: "Partner NGOs" },
-  ];
+  { icon: Users, value: "50K+", label: "Active Volunteers", color: "from-green-500 to-emerald-500" },
+  { icon: Heart, value: "1M+", label: "Lives Impacted", color: "from-green-500 to-emerald-500" },
+  { icon: TrendingUp, value: "$5M+", label: "Funds Raised", color: "from-green-500 to-emerald-500" },
+  { icon: Building2, value: "500+", label: "Partner NGOs", color: "from-green-500 to-emerald-500" },
+];
 
   const categories = [
     {
@@ -433,7 +433,7 @@ const LandingPage = () => {
             <div className="absolute inset-0 bg-gradient-to-br from-blue-600 to-purple-600"></div>
           </video>
           {/* Overlay for better text readability */}
-          <div className="absolute inset-0 bg-black/40"></div>
+          <div className="absolute inset-0 bg-black/10"></div>
         </div>
 
         {/* Content */}
@@ -459,22 +459,22 @@ const LandingPage = () => {
                 Get Started
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
+             <Button
+  size="lg"
+  variant="outline"
+  className="bg-white text-gray-800 border-2 border-gray-200 hover:bg-green-500 hover:text-white hover:border-green-500 active:bg-green-600 active:border-green-600 active:scale-95 transform transition-all duration-200 shadow-sm hover:shadow-lg font-bold px-8 py-6 text-lg"
+  onClick={() => navigate("/donate")}
+>
+  Donate Now
+</Button>
               <Button
-                size="lg"
-                variant="outline"
-                className="bg-white/10 backdrop-blur-sm border-white/30 text-white hover:bg-white/20 px-8 py-6 text-lg font-semibold transition-all duration-300"
-                onClick={() => navigate("/donate")}
-              >
-                Donate Now
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="bg-white/10 backdrop-blur-sm border-white/30 text-white hover:bg-white/20 px-8 py-6 text-lg font-semibold transition-all duration-300"
-                onClick={() => navigate("/about")}
-              >
-                Learn More
-              </Button>
+  size="lg"
+  variant="outline"
+  className="bg-white text-gray-700 border-2 border-gray-200 hover:bg-green-500 hover:text-white hover:border-green-500 active:bg-green-600 active:scale-95 transition-all duration-200 px-8 py-6 text-lg font-semibold"
+  onClick={() => navigate("/about")}
+>
+  Learn More
+</Button>
             </div>
           </motion.div>
         </div>
@@ -502,73 +502,207 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* Stats Section - Normal static section */}
-      <section className="py-20 bg-white">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ 
-                  delay: index * 0.1,
-                  type: "spring",
-                  stiffness: 100
-                }}
-                viewport={{ once: true, margin: "-50px" }}
-                whileHover={{ scale: 1.05 }}
-                className="text-center p-6 rounded-lg bg-gray-50 shadow-lg hover:shadow-xl transition-all duration-300 border"
-              >
-                <stat.icon className="w-12 h-12 mx-auto mb-4 text-green-600" />
+     <section className="py-20 bg-gradient-to-br from-gray-50 to-white relative overflow-hidden">
+  {/* Animated background elements */}
+  <div className="absolute inset-0 opacity-5">
+    <div className="absolute top-10 left-10 w-72 h-72 bg-green-400 rounded-full blur-3xl animate-pulse"></div>
+    <div className="absolute bottom-10 right-10 w-96 h-96 bg-blue-400 rounded-full blur-3xl animate-pulse delay-1000"></div>
+  </div>
+
+  <div className="container mx-auto px-4 relative z-10">
+    {/* Section header */}
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6 }}
+      viewport={{ once: true }}
+      className="text-center mb-16"
+    >
+      <h2 className="text-5xl font-bold text-gray-900 mb-4">
+        Making a <span className="text-green-600">Real Difference</span>
+      </h2>
+      <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+        Together, we're creating lasting change in communities around the world
+      </p>
+    </motion.div>
+
+    {/* Animated stats grid */}
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
+      {stats.map((stat, index) => (
+        <motion.div
+          key={stat.label}
+          initial={{ opacity: 0, x: index % 2 === 0 ? -100 : 100 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          transition={{ 
+            delay: index * 0.2,
+            type: "spring",
+            stiffness: 100,
+            damping: 12
+          }}
+          viewport={{ once: true, margin: "-50px" }}
+          whileHover={{ 
+            scale: 1.02,
+            y: -5,
+            transition: { type: "spring", stiffness: 300 }
+          }}
+          className="relative group"
+        >
+          {/* Main card */}
+          <div className="bg-white rounded-2xl p-8 shadow-xl border border-gray-100 relative overflow-hidden">
+            {/* Gradient accent */}
+            <div className={`absolute top-0 left-0 w-2 h-full bg-gradient-to-b ${stat.color}`}></div>
+            
+            {/* Hover effect overlay */}
+            <div className={`absolute inset-0 bg-gradient-to-br ${stat.color} opacity-0 group-hover:opacity-5 transition-opacity duration-500`}></div>
+            
+            <div className="flex items-center space-x-6">
+              {/* Icon with gradient background */}
+              <div className={`p-4 rounded-2xl bg-gradient-to-br ${stat.color} shadow-lg transform group-hover:scale-110 transition-transform duration-300`}>
+                <stat.icon className="w-8 h-8 text-white" />
+              </div>
+              
+              {/* Content */}
+              <div className="flex-1">
                 <div className="text-4xl font-bold text-gray-900 mb-2">{stat.value}</div>
-                <div className="text-gray-600 font-medium">{stat.label}</div>
-              </motion.div>
-            ))}
+                <div className="text-gray-600 font-semibold text-lg">{stat.label}</div>
+              </div>
+            </div>
+
+            {/* Progress bar animation */}
+            <motion.div
+              initial={{ width: 0 }}
+              whileInView={{ width: "100%" }}
+              transition={{ delay: index * 0.2 + 0.5, duration: 1.5, ease: "easeOut" }}
+              viewport={{ once: true }}
+              className={`h-1 bg-gradient-to-r ${stat.color} rounded-full mt-4`}
+            />
+          </div>
+        </motion.div>
+      ))}
+    </div>
+
+    {/* Floating elements */}
+    <motion.div
+      initial={{ opacity: 0, y: 50 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.8, duration: 0.6 }}
+      viewport={{ once: true }}
+      className="text-center mt-12"
+    >
+      <div className="inline-flex items-center space-x-2 bg-green-50 rounded-full px-6 py-3 border border-green-200">
+        <Heart className="w-5 h-5 text-green-600" />
+        <span className="text-green-700 font-semibold">Join us in making a difference today!</span>
+      </div>
+    </motion.div>
+  </div>
+</section>
+
+    {/* About Section - Modern Layout */}
+<section id="about" className="py-20 bg-gray-50">
+  <div className="container mx-auto px-4">
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6 }}
+      viewport={{ once: true }}
+      className="text-center mb-16"
+    >
+      <h2 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
+        About Our Mission
+      </h2>
+      <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+        We believe in the power of collective action to create lasting change in communities around the world.
+      </p>
+    </motion.div>
+
+    <div className="grid lg:grid-cols-2 gap-12 items-center">
+      {/* Left Side - Image Carousel Window */}
+      <motion.div
+        initial={{ opacity: 0, x: -50 }}
+        whileInView={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.6 }}
+        viewport={{ once: true }}
+        className="relative"
+      >
+        {/* Window Frame */}
+        <div className="relative rounded-2xl overflow-hidden shadow-2xl border-8 border-white bg-white">
+          {/* Image Container - Simple static image for now */}
+          <div className="relative h-96 md:h-[500px] overflow-hidden">
+            <img 
+              src="/about1.jpg" 
+              alt="About our mission" 
+              className="w-full h-full object-cover"
+            />
+          </div>
+          
+          {/* Window Controls */}
+          <div className="absolute top-4 left-4 flex space-x-2">
+            <div className="w-3 h-3 rounded-full bg-red-500"></div>
+            <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+            <div className="w-3 h-3 rounded-full bg-green-500"></div>
           </div>
         </div>
-      </section>
 
-      {/* About Section - Normal static section */}
-      <section id="about" className="py-20 bg-gray-50">
-        <div className="container mx-auto px-4">
+        {/* Floating Elements */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.5, duration: 0.5 }}
+          viewport={{ once: true }}
+          className="absolute -top-4 -right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg"
+        >
+          <span className="font-semibold">Making Impact</span>
+        </motion.div>
+        
+        <motion.div
+          initial={{ opacity: 0, scale: 0 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.8, duration: 0.5 }}
+          viewport={{ once: true }}
+          className="absolute -bottom-4 -left-4 bg-blue-500 text-white px-4 py-2 rounded-lg shadow-lg"
+        >
+          <span className="font-semibold">Since 2015</span>
+        </motion.div>
+      </motion.div>
+
+      {/* Right Side - Feature Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {aboutFeatures.map((feature, index) => (
           <motion.div
+            key={feature.title}
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+            transition={{ delay: index * 0.2 }}
             viewport={{ once: true }}
-            className="text-center mb-16"
+            whileHover={{ 
+              y: -8,
+              scale: 1.02,
+              transition: { type: "spring", stiffness: 300 }
+            }}
+            className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl border border-gray-100 transition-all duration-300 group"
           >
-            <h2 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
-              About Our Mission
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              We believe in the power of collective action to create lasting change in communities around the world.
+            <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${feature.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}>
+              <feature.icon className="w-6 h-6 text-white" />
+            </div>
+            <h3 className="text-xl font-bold mb-3 text-gray-900 group-hover:text-green-600 transition-colors duration-300">
+              {feature.title}
+            </h3>
+            <p className="text-gray-600 leading-relaxed">
+              {feature.description}
             </p>
+            
+            {/* Hover line effect */}
+            <motion.div
+              initial={{ width: 0 }}
+              whileHover={{ width: "100%" }}
+              className="h-1 bg-gradient-to-r from-blue-500 to-green-500 rounded-full mt-4"
+            />
           </motion.div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {aboutFeatures.map((feature, index) => (
-              <motion.div
-                key={feature.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-                viewport={{ once: true }}
-                whileHover={{ y: -5 }}
-                className="text-center p-6 rounded-xl bg-white shadow-lg hover:shadow-xl transition-all duration-300 border"
-              >
-                <div className={`w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-blue-100 to-green-100 flex items-center justify-center ${feature.color}`}>
-                  <feature.icon className="w-8 h-8" />
-                </div>
-                <h3 className="text-xl font-bold mb-3 text-gray-900">{feature.title}</h3>
-                <p className="text-gray-600">{feature.description}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
       {/* Guide Section - Normal static section */}
       <section id="guide" className="py-20 bg-white">
         <div className="container mx-auto px-4">
