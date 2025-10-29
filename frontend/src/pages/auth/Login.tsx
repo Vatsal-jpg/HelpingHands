@@ -7,32 +7,50 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
+import { useAuth } from "@/context/AuthContext"; // <-- import AuthContext
 
 const Login = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const role = searchParams.get("role") || "volunteer";
+
+  const { login } = useAuth(); // <-- get login function from AuthContext
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    
-    // Mock login - in real app, validate credentials
-    if (email && password) {
-      toast.success(`Welcome back, ${role}!`);
-      
-      // Navigate to appropriate dashboard
-      const dashboardMap: Record<string, string> = {
-        volunteer: "/dashboard/volunteer",
-        donor: "/dashboard/donor",
-        ngo: "/dashboard/ngo",
-        company: "/dashboard/company",
-      };
-      
-      navigate(dashboardMap[role] || "/dashboard/volunteer");
-    } else {
+
+    if (!email || !password) {
       toast.error("Please fill in all fields");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const res = await login({ email, password }, role); // <-- role-aware login
+
+      if (res.success) {
+        toast.success(`Welcome back, ${role}!`);
+
+        // Navigate to role-based dashboard
+        const dashboardMap = {
+          volunteer: "/dashboard/volunteer",
+          donor: "/dashboard/donor",
+          ngo: "/dashboard/ngo",
+          company: "/dashboard/company",
+        };
+        navigate(dashboardMap[role] || "/dashboard/volunteer");
+      } else {
+        toast.error(res.message || "Invalid credentials");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Login failed. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -75,8 +93,12 @@ const Login = () => {
                   required
                 />
               </div>
-              <Button type="submit" className="w-full bg-accent hover:bg-accent/90">
-                Login
+              <Button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-accent hover:bg-accent/90"
+              >
+                {loading ? "Logging in..." : "Login"}
               </Button>
             </form>
 
