@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken";
 import Volunteer from "../models/Volunteer.js";
 import Donor from "../models/Donor.js";
 import NGO from "../models/Ngo.js";
+import Company from "../models/Company.js";
 
 export const authenticate = async (req, res, next) => {
   try {
@@ -19,7 +20,8 @@ export const authenticate = async (req, res, next) => {
     let user =
       (await Volunteer.findById(decoded.id)) ||
       (await Donor.findById(decoded.id)) ||
-      (await NGO.findById(decoded.id));
+      (await NGO.findById(decoded.id))||
+      (await Company.findById(decoded.id));
 
     if (!user) {
       return res
@@ -31,6 +33,7 @@ export const authenticate = async (req, res, next) => {
     req.volunteer = user instanceof Volunteer ? user : null;
     req.donor = user instanceof Donor ? user : null;
     req.ngo = user instanceof NGO ? user : null;
+    req.company = user instanceof Company ? user : null;
 
     next();
   } catch (error) {

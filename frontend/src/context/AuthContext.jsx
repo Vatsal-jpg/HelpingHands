@@ -78,10 +78,11 @@ export const AuthProvider = ({ children }) => {
   const register = async (userData, userRole) => {
     try {
       console.debug(`[Auth] Registering ${userRole} with`, userData);
-      const { data } = await axios.post(
-        `${API_URL}/${userRole}s/register-${userRole}`,
-        userData
-      );
+      // Special handling for company registration to use 'companies' instead of 'companys'
+      const endpoint = userRole === 'company' 
+        ? `${API_URL}/companies/register-company`
+        : `${API_URL}/${userRole}s/register-${userRole}`;
+      const { data } = await axios.post(endpoint, userData);
 
       if (data.success) {
         console.info(`[Auth] ${userRole} registration successful`);
