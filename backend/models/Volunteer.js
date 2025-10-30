@@ -20,7 +20,7 @@ const volunteerSchema = new mongoose.Schema({
     },
     phone: {
         type: Number,
-        required: true,
+        required: false,
         minLength: 10,
     },
 }, { timestamps: true });

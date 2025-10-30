@@ -4,14 +4,23 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
+import { useAuth } from "@/context/AuthContext";
 
 const Signup = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { register } = useAuth();
   const role = searchParams.get("role") || "volunteer";
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -19,28 +28,47 @@ const Signup = () => {
     confirmPassword: "",
   });
 
-  const handleSignup = (e: React.FormEvent) => {
+  const handleSignup = async (e) => {
     e.preventDefault();
-    
+
     if (formData.password !== formData.confirmPassword) {
       toast.error("Passwords don't match");
       return;
     }
-    
-    if (formData.name && formData.email && formData.password) {
-      toast.success(`Account created successfully! Welcome, ${formData.name}!`);
-      
-      // Navigate to appropriate dashboard
-      const dashboardMap: Record<string, string> = {
-        volunteer: "/dashboard/volunteer",
-        donor: "/dashboard/donor",
-        ngo: "/dashboard/ngo",
-        company: "/dashboard/company",
-      };
-      
-      navigate(dashboardMap[role] || "/dashboard/volunteer");
-    } else {
+
+    if (!formData.name || !formData.email || !formData.password) {
       toast.error("Please fill in all fields");
+      return;
+    }
+
+    try {
+      // Call signup() from context
+      const res = await register(
+        {
+          name: formData.name,
+          email: formData.email,
+          password: formData.password,
+        },
+        role
+      );
+
+      if (res.success) {
+        toast.success(`Account created successfully! Welcome, ${formData.name}!`);
+
+        const dashboardMap = {
+          volunteer: "/dashboard/volunteer",
+          donor: "/dashboard/donor",
+          ngo: "/dashboard/ngo",
+          company: "/dashboard/company",
+        };
+
+        navigate(dashboardMap[role] || "/dashboard/volunteer");
+      } else {
+        toast.error(res.message || "Signup failed. Please try again.");
+      }
+    } catch (error) {
+      toast.error("An unexpected error occurred.");
+      console.error(error);
     }
   };
 
@@ -68,7 +96,9 @@ const Signup = () => {
                   type="text"
                   placeholder="John Doe"
                   value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, name: e.target.value })
+                  }
                   required
                 />
               </div>
@@ -79,7 +109,9 @@ const Signup = () => {
                   type="email"
                   placeholder="you@example.com"
                   value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, email: e.target.value })
+                  }
                   required
                 />
               </div>
@@ -90,7 +122,9 @@ const Signup = () => {
                   type="password"
                   placeholder="••••••••"
                   value={formData.password}
-                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, password: e.target.value })
+                  }
                   required
                 />
               </div>
@@ -101,7 +135,12 @@ const Signup = () => {
                   type="password"
                   placeholder="••••••••"
                   value={formData.confirmPassword}
-                  onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      confirmPassword: e.target.value,
+                    })
+                  }
                   required
                 />
               </div>
@@ -115,7 +154,8 @@ const Signup = () => {
                 onClick={() => navigate(`/auth/login?role=${role}`)}
                 className="text-sm text-muted-foreground hover:text-foreground"
               >
-                Already have an account? <span className="text-accent">Login</span>
+                Already have an account?{" "}
+                <span className="text-accent">Login</span>
               </button>
               <div>
                 <button
