@@ -1,72 +1,88 @@
-import express from 'express';
-import mongoose from 'mongoose';
-import cors from 'cors';
-import dotenv from 'dotenv';
-import cookieParser from 'cookie-parser';
-import http from 'http'; // Required for socket.io integration
-import volunteerRoutes from './routes/volunteerRoutes.js';
-import { initSocket } from './utils/socket.js'; // Import socket initializer
+import express from "express";
+import mongoose from "mongoose";
+import cors from "cors";
+import dotenv from "dotenv";
+import cookieParser from "cookie-parser";
+import morgan from "morgan";
+import winston from "winston";
+import volunteerRoutes from "./routes/volunteerRoutes.js";
 
-// Load environment variables
 dotenv.config();
 
 const app = express();
-const server = http.createServer(app); // Create HTTP server for Socket.IO
 const PORT = process.env.PORT || 5000;
 
-// Middleware
+// ---- Winston Logger Setup ----
+const logger = winston.createLogger({
+  level: "info",
+  format: winston.format.combine(
+    winston.format.colorize(),
+    winston.format.timestamp({ format: "YYYY-MM-DD HH:mm:ss" }),
+    winston.format.printf(({ timestamp, level, message }) => {
+      return `[${timestamp}] ${level}: ${message}`;
+    })
+  ),
+  transports: [new winston.transports.Console()],
+});
+
+// ---- Middleware ----
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(
-    cors({
-        origin: process.env.CLIENT_URL || 'http://localhost:3000',
-        credentials: true,
-    })
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:8080",
+    credentials: true,
+  })
 );
 app.use(cookieParser());
+app.use(morgan("dev"));
 
-// Database connection
+// ---- MongoDB Connection ----
 mongoose
-    .connect(process.env.MONGO_URI)
-    .then(() => console.log('✅ MongoDB connected successfully'))
-    .catch((error) => console.error('❌ MongoDB connection error:', error));
+  .connect(process.env.MONGO_URI)
+  .then(() =>
+    logger.info(
+      `✅ MongoDB connected successfully at ${mongoose.connection.host}:${mongoose.connection.port}/${mongoose.connection.name}`
+    )
+  )
+  .catch((error) =>
+    logger.error(`❌ MongoDB connection error: ${error.message}`)
+  );
 
-// Initialize Socket.IO
-const io = initSocket(server);
-app.set('io', io); // Attach io instance to app (optional if controllers want to use it)
+// ---- Routes ----
+app.use("/api/volunteers", volunteerRoutes);
 
-// Routes
-app.use('/api/volunteers', volunteerRoutes);
-
-// Health check
-app.get('/health', (req, res) => {
-    res.status(200).json({
-        status: 'OK',
-        message: 'Server is running',
-        timestamp: new Date().toISOString(),
-    });
+// ---- Health Check ----
+app.get("/health", (req, res) => {
+  logger.info("Health check requested");
+  res.status(200).json({
+    status: "OK",
+    message: "Server is running",
+    timestamp: new Date().toISOString(),
+  });
 });
 
-// 404 handler
+// ---- 404 Handler ----
 app.use((req, res) => {
-    res.status(404).json({
-        success: false,
-        message: 'Route not found',
-    });
+  logger.warn(`⚠️ Route not found: ${req.method} ${req.originalUrl}`);
+  res.status(404).json({
+    success: false,
+    message: "Route not found",
+  });
 });
 
-// Error handler
+// ---- Error Handler ----
 app.use((err, req, res, next) => {
-    console.error('Error:', err);
-    res.status(err.status || 500).json({
-        success: false,
-        message: err.message || 'Internal server error',
-        ...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
-    });
+  logger.error(`❌ ${err.message}`);
+  res.status(err.status || 500).json({
+    success: false,
+    message: err.message || "Internal server error",
+    ...(process.env.NODE_ENV === "development" && { stack: err.stack }),
+  });
 });
 
-// Start server
-server.listen(PORT, () => {
-    console.log(`🚀 Server running on port ${PORT}`);
-    console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
+// ---- Start Server ----
+app.listen(PORT, () => {
+  logger.info(`🚀 Server running on port ${PORT}`);
+  logger.info(`🌍 Environment: ${process.env.NODE_ENV || "development"}`);
 });

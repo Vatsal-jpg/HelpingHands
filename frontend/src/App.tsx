@@ -11,6 +11,7 @@ import Donate from "./pages/Donate";
 import RoleSelection from "./pages/auth/RoleSelection";
 import Login from "./pages/auth/Login";
 import Signup from "./pages/auth/Signup";
+import { AuthProvider } from "./context/AuthContext";
 
 // Volunteer Dashboard
 import VolunteerDashboard from "./pages/dashboards/volunteer/VolunteerDashboard";
@@ -39,38 +40,40 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <Routes>
-          {/* Landing & Public Pages */}
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/donate" element={<Donate />} />
-          
-          {/* Auth Routes */}
-          <Route path="/auth/role-selection" element={<RoleSelection />} />
-          <Route path="/auth/login" element={<Login />} />
-          <Route path="/auth/signup" element={<Signup />} />
-          
-          {/* Volunteer Dashboard */}
-          <Route path="/dashboard/volunteer" element={<VolunteerDashboard />} />
-          <Route path="/dashboard/volunteer/events" element={<BrowseEvents />} />
-          <Route path="/dashboard/volunteer/my-events" element={<MyEvents />} />
-          <Route path="/dashboard/volunteer/impact" element={<Impact />} />
-          <Route path="/dashboard/volunteer/communities" element={<Communities />} />
-          
-          {/* Donor Dashboard */}
-          <Route path="/dashboard/donor" element={<DonorDashboard />} />
-          <Route path="/dashboard/donor/causes" element={<BrowseCauses />} />
-          <Route path="/dashboard/donor/history" element={<DonationHistory />} />
-          <Route path="/dashboard/donor/impact" element={<DonorImpact />} />
-          
-          {/* NGO Dashboard */}
-          <Route path="/dashboard/ngo" element={<NGODashboard />} />
-          
-          {/* Company Dashboard */}
-          <Route path="/dashboard/company" element={<CompanyDashboard />} />
-          
-          {/* 404 */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <AuthProvider>
+          <Routes>
+            {/* Landing & Public Pages */}
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/donate" element={<Donate />} />
+            
+            {/* Auth Routes */}
+            <Route path="/auth/role-selection" element={<RoleSelection />} />
+            <Route path="/auth/login" element={<Login />} />
+            <Route path="/auth/signup" element={<Signup />} />
+            
+            {/* Volunteer Dashboard */}
+            <Route path="/dashboard/volunteer" element={<VolunteerDashboard />} />
+            <Route path="/dashboard/volunteer/events" element={<BrowseEvents />} />
+            <Route path="/dashboard/volunteer/my-events" element={<MyEvents />} />
+            <Route path="/dashboard/volunteer/impact" element={<Impact />} />
+            <Route path="/dashboard/volunteer/communities" element={<Communities />} />
+            
+            {/* Donor Dashboard */}
+            <Route path="/dashboard/donor" element={<DonorDashboard />} />
+            <Route path="/dashboard/donor/causes" element={<BrowseCauses />} />
+            <Route path="/dashboard/donor/history" element={<DonationHistory />} />
+            <Route path="/dashboard/donor/impact" element={<DonorImpact />} />
+            
+            {/* NGO Dashboard */}
+            <Route path="/dashboard/ngo" element={<NGODashboard />} />
+            
+            {/* Company Dashboard */}
+            <Route path="/dashboard/company" element={<CompanyDashboard />} />
+            
+            {/* 404 */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
