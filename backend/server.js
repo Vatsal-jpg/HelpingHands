@@ -7,6 +7,7 @@ import morgan from "morgan";
 import winston from "winston";
 import volunteerRoutes from "./routes/volunteerRoutes.js";
 import donorRoutes from "./routes/donorRoutes.js";
+import ngoRoutes from "./routes/ngoRoutes.js";
 
 dotenv.config();
 
@@ -53,6 +54,7 @@ mongoose
 // ---- Routes ----
 app.use("/api/volunteers", volunteerRoutes);
 app.use("/api/donors", donorRoutes);
+app.use("/api/ngos", ngoRoutes);
 
 // ---- Health Check ----
 app.get("/health", (req, res) => {

@@ -16,12 +16,12 @@ const volunteerSchema = new mongoose.Schema({
     password: {
         type: String,
         required: true,
-        minLength: 6,
+        minLength: 1,
     },
     phone: {
         type: Number,
         required: false,
-        minLength: 10,
+        minLength: 3,
     },
 }, { timestamps: true });
 

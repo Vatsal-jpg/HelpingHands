@@ -122,7 +122,7 @@ const Signup = () => {
                 <Input
                   id="phone"
                   type="phone"
-                  placeholder="23456848"
+                  placeholder="9876543210"
                   value={formData.phoneNumber}
                   onChange={(e) =>
                     setFormData({ ...formData, phoneNumber: e.target.value })

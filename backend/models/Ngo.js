@@ -2,25 +2,25 @@ import mongoose from "mongoose";
 
 const ngoSchema= new mongoose.Schema({
     name:{
-        type:String,    
-        required:true,
-    },
-    address:{
         type:String,
         required:true,
     },
-    eventName:{
+    email:{
         type:String,
         required:true,
-        unique:true
+        unique:true,
+        lowercase:true,
+        minLength:5,
     },
-    eventDate:{
-        type:Date,
-        required:true,
-    },
-    eventLocation:{
+    password:{
         type:String,
         required:true,
+        // minLength:6,
+    },
+    phone:{
+        type:Number,
+        required:true,  
+        minLength:3,
     },
 
 })

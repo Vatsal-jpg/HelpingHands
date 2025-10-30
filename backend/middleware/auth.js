@@ -1,26 +1,36 @@
 import jwt from "jsonwebtoken";
 import Volunteer from "../models/Volunteer.js";
 import Donor from "../models/Donor.js";
+import NGO from "../models/Ngo.js";
 
 export const authenticate = async (req, res, next) => {
   try {
-    const token = req.cookies.token || req.header("Authorization")?.replace("Bearer ", "");
+    const token =
+      req.cookies.token || req.header("Authorization")?.replace("Bearer ", "");
     if (!token) {
-      return res.status(401).json({ success: false, message: "Authentication required" });
+      return res
+        .status(401)
+        .json({ success: false, message: "Authentication required" });
     }
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // Try finding user in both collections
-    let user = await Volunteer.findById(decoded.id);
-    if (!user) user = await Donor.findById(decoded.id);
+    // Try finding user in all collections
+    let user =
+      (await Volunteer.findById(decoded.id)) ||
+      (await Donor.findById(decoded.id)) ||
+      (await NGO.findById(decoded.id));
 
     if (!user) {
-      return res.status(401).json({ success: false, message: "Invalid authentication token" });
+      return res
+        .status(401)
+        .json({ success: false, message: "Invalid authentication token" });
     }
 
+    // Attach user type dynamically
     req.volunteer = user instanceof Volunteer ? user : null;
     req.donor = user instanceof Donor ? user : null;
+    req.ngo = user instanceof NGO ? user : null;
 
     next();
   } catch (error) {
