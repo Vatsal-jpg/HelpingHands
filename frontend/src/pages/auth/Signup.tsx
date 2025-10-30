@@ -26,6 +26,7 @@ const Signup = () => {
     email: "",
     password: "",
     confirmPassword: "",
+    phoneNumber:"",
   });
 
   const handleSignup = async (e) => {
@@ -48,6 +49,7 @@ const Signup = () => {
           name: formData.name,
           email: formData.email,
           password: formData.password,
+          phone: formData.phoneNumber,
         },
         role
       );
@@ -111,6 +113,19 @@ const Signup = () => {
                   value={formData.email}
                   onChange={(e) =>
                     setFormData({ ...formData, email: e.target.value })
+                  }
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="email">Phone</Label>
+                <Input
+                  id="phone"
+                  type="phone"
+                  placeholder="23456848"
+                  value={formData.phoneNumber}
+                  onChange={(e) =>
+                    setFormData({ ...formData, phoneNumber: e.target.value })
                   }
                   required
                 />

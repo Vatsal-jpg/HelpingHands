@@ -6,6 +6,7 @@ import cookieParser from "cookie-parser";
 import morgan from "morgan";
 import winston from "winston";
 import volunteerRoutes from "./routes/volunteerRoutes.js";
+import donorRoutes from "./routes/donorRoutes.js";
 
 dotenv.config();
 
@@ -51,6 +52,7 @@ mongoose
 
 // ---- Routes ----
 app.use("/api/volunteers", volunteerRoutes);
+app.use("/api/donors", donorRoutes);
 
 // ---- Health Check ----
 app.get("/health", (req, res) => {

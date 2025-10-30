@@ -15,12 +15,12 @@ const donorSchema= new mongoose.Schema({
     password:{
         type:String,
         required:true,
-        minLength:6,
+        // minLength:6,
     },
     phone:{
-        type:Integer,
+        type:Number,
         required:true,  
-        minLength:10,
+        minLength:3,
     },
 
 })

@@ -18,7 +18,7 @@ const logger = winston.createLogger({
 
 // ---- Helper: JWT Generator ----
 const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "90d" });
+  return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "1d" });
 };
 
 // @route POST /api/volunteers/register-volunteer
