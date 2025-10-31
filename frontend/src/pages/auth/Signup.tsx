@@ -14,6 +14,7 @@ import {
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
+import validator from "validator"; // <-- added external library
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -26,7 +27,7 @@ const Signup = () => {
     email: "",
     password: "",
     confirmPassword: "",
-    phoneNumber:"",
+    phoneNumber: "",
   });
 
   const handleSignup = async (e) => {
@@ -42,8 +43,19 @@ const Signup = () => {
       return;
     }
 
+    // ✅ Password validation using validator
+    if (!validator.isStrongPassword(formData.password, {
+      minLength: 8,
+      minLowercase: 1,
+      minUppercase: 1,
+      minNumbers: 1,
+      minSymbols: 1
+    })) {
+      toast.error("Password must be at least 8 characters long and include uppercase, lowercase, number, and symbol");
+      return;
+    }
+
     try {
-      // Call signup() from context
       const res = await register(
         {
           name: formData.name,

@@ -106,10 +106,10 @@ export const AuthProvider = ({ children }) => {
   const login = async (credentials, userRole) => {
     try {
       console.debug(`[Auth] Logging in as ${userRole}`);
-      const { data } = await axios.post(
-        `${API_URL}/${userRole}s/login-${userRole}`,
-        credentials
-      );
+      const endpoint = userRole === 'company' 
+        ? `${API_URL}/companies/login-company`
+        : `${API_URL}/${userRole}s/login-${userRole}`;
+      const { data } = await axios.post(endpoint, credentials);
 
       if (data.success) {
         console.info(`[Auth] ${userRole} login successful`);

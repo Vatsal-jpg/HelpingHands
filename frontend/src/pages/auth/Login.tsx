@@ -7,14 +7,15 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
-import { useAuth } from "@/context/AuthContext"; // <-- import AuthContext
+import { useAuth } from "@/context/AuthContext";
+import validator from "validator"; // <-- added external library
 
 const Login = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const role = searchParams.get("role") || "volunteer";
 
-  const { login } = useAuth(); // <-- get login function from AuthContext
+  const { login } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,14 +29,18 @@ const Login = () => {
       return;
     }
 
+    // Password validation using validator
+    if (!validator.isStrongPassword(password, { minLength: 8, minLowercase: 1, minUppercase: 1, minNumbers: 1, minSymbols: 1 })) {
+      toast.error("Password must be at least 8 characters long and include uppercase, lowercase, number, and symbol");
+      return;
+    }
+
     try {
       setLoading(true);
-      const res = await login({ email, password }, role); // <-- role-aware login
+      const res = await login({ email, password }, role);
 
       if (res.success) {
         toast.success(`Welcome back, ${role}!`);
-
-        // Navigate to role-based dashboard
         const dashboardMap = {
           volunteer: "/dashboard/volunteer",
           donor: "/dashboard/donor",
