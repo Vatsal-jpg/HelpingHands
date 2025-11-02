@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Heart, Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -8,6 +8,7 @@ const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -17,11 +18,27 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const handleSectionNavigation = (section: string) => {
+    setIsMobileMenuOpen(false);
+    
+    // If we're already on the landing page, scroll to section
+    if (location.pathname === "/") {
+      const element = document.getElementById(section);
+      if (element) {
+        element.scrollIntoView({ behavior: "smooth" });
+      }
+    } else {
+      // If we're on a different page, navigate to landing page with hash
+      navigate(`/#${section}`);
+      // Scroll to section after navigation (handled in landing page)
+    }
+  };
+
   const navLinks = [
     { name: "Donate", path: "/donate" },
-    { name: "Guide", path: "/guide" },
-    { name: "About", path: "/about" },
-    { name: "What We Do", path: "/what-we-do" },
+    { name: "Guide", section: "guide" },
+    { name: "About", section: "about" },
+    { name: "What We Do", section: "what-we-do" },
   ];
 
   return (
@@ -45,14 +62,25 @@ const Navbar = () => {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-8">
             {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                to={link.path}
-                className="text-foreground hover:text-accent transition-colors relative group"
-              >
-                {link.name}
-                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-accent transition-all group-hover:w-full"></span>
-              </Link>
+              link.path ? (
+                <Link
+                  key={link.name}
+                  to={link.path}
+                  className="text-foreground hover:text-accent transition-colors relative group"
+                >
+                  {link.name}
+                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-accent transition-all group-hover:w-full"></span>
+                </Link>
+              ) : (
+                <button
+                  key={link.name}
+                  onClick={() => handleSectionNavigation(link.section!)}
+                  className="text-foreground hover:text-accent transition-colors relative group"
+                >
+                  {link.name}
+                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-accent transition-all group-hover:w-full"></span>
+                </button>
+              )
             ))}
           </div>
 
@@ -93,14 +121,24 @@ const Navbar = () => {
           >
             <div className="container mx-auto px-4 py-4 flex flex-col gap-4">
               {navLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  to={link.path}
-                  className="text-foreground hover:text-accent transition-colors py-2"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  {link.name}
-                </Link>
+                link.path ? (
+                  <Link
+                    key={link.name}
+                    to={link.path}
+                    className="text-foreground hover:text-accent transition-colors py-2"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    {link.name}
+                  </Link>
+                ) : (
+                  <button
+                    key={link.name}
+                    onClick={() => handleSectionNavigation(link.section!)}
+                    className="text-foreground hover:text-accent transition-colors py-2 text-left"
+                  >
+                    {link.name}
+                  </button>
+                )
               ))}
               <div className="flex flex-col gap-2 pt-4 border-t">
                 <Button

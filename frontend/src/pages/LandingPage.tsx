@@ -20,13 +20,16 @@ import {
   Star,
   Award,
   Clock,
-  CheckCircle
+  CheckCircle,
+  Mail, 
+  Home 
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import communityImg from "@/assets/community.jpg";
 import volunteerImg from "@/assets/volunteer.jpg";
 import donateImg from "@/assets/donate.jpg";
+
 
 // WhatWeDoSection Component with Vertical Scroll Animation
 const WhatWeDoSection = () => {
@@ -597,7 +600,7 @@ const LandingPage = () => {
   </div>
 </section>
 
-    {/* About Section - Modern Layout */}
+   {/* About Section - Modern Layout with Auto-Sliding Carousel */}
 <section id="about" className="py-20 bg-gray-50">
   <div className="container mx-auto px-4">
     <motion.div
@@ -616,7 +619,7 @@ const LandingPage = () => {
     </motion.div>
 
     <div className="grid lg:grid-cols-2 gap-12 items-center">
-      {/* Left Side - Image Carousel Window */}
+      {/* Left Side - Auto-Sliding Image Carousel */}
       <motion.div
         initial={{ opacity: 0, x: -50 }}
         whileInView={{ opacity: 1, x: 0 }}
@@ -626,13 +629,54 @@ const LandingPage = () => {
       >
         {/* Window Frame */}
         <div className="relative rounded-2xl overflow-hidden shadow-2xl border-8 border-white bg-white">
-          {/* Image Container - Simple static image for now */}
+          {/* Image Carousel Container */}
           <div className="relative h-96 md:h-[500px] overflow-hidden">
-            <img 
-              src="/about1.jpg" 
-              alt="About our mission" 
-              className="w-full h-full object-cover"
-            />
+            {/* Auto-sliding Images */}
+            <motion.div
+              className="flex h-full"
+              animate={{ x: ["0%", "-100%", "-200%", "0%"] }}
+              transition={{
+                duration: 12,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+            >
+              {/* Image 1 */}
+              <div className="w-full h-full flex-shrink-0">
+                <img 
+                  src="about1.png" 
+                  alt="Community volunteering" 
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-6">
+                  <p className="text-white font-semibold text-lg">Community Volunteering</p>
+                </div>
+              </div>
+              
+              {/* Image 2 */}
+              <div className="w-full h-full flex-shrink-0">
+                <img 
+                  src="about2.png" 
+                  alt="Team collaboration" 
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-6">
+                  <p className="text-white font-semibold text-lg"></p>
+                </div>
+              </div>
+              
+              {/* Image 3 */}
+              <div className="w-full h-full flex-shrink-0">
+                <img 
+                  src="about3.png" 
+                  alt="Impact measurement" 
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-6">
+                  <p className="text-white font-semibold text-lg"></p>
+                </div>
+              </div>
+            </motion.div>
           </div>
           
           {/* Window Controls */}
@@ -640,6 +684,25 @@ const LandingPage = () => {
             <div className="w-3 h-3 rounded-full bg-red-500"></div>
             <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
             <div className="w-3 h-3 rounded-full bg-green-500"></div>
+          </div>
+
+          {/* Carousel Indicators */}
+          <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
+            {[0, 1, 2].map((index) => (
+              <motion.div
+                key={index}
+                className="w-2 h-2 bg-white/80 rounded-full cursor-pointer"
+                animate={{
+                  scale: [1, 1.2, 1],
+                  opacity: [0.5, 1, 0.5]
+                }}
+                transition={{
+                  duration: 4,
+                  repeat: Infinity,
+                  delay: index * 4
+                }}
+              />
+            ))}
           </div>
         </div>
 
@@ -649,7 +712,7 @@ const LandingPage = () => {
           whileInView={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.5, duration: 0.5 }}
           viewport={{ once: true }}
-          className="absolute -top-4 -right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg"
+          className="absolute -top-4 -right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-10"
         >
           <span className="font-semibold">Making Impact</span>
         </motion.div>
@@ -659,10 +722,19 @@ const LandingPage = () => {
           whileInView={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.8, duration: 0.5 }}
           viewport={{ once: true }}
-          className="absolute -bottom-4 -left-4 bg-blue-500 text-white px-4 py-2 rounded-lg shadow-lg"
+          className="absolute -bottom-4 -left-4 bg-blue-500 text-white px-4 py-2 rounded-lg shadow-lg z-10"
         >
           <span className="font-semibold">Since 2015</span>
         </motion.div>
+
+        {/* Progress Bar */}
+        <motion.div
+          className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-green-500"
+          initial={{ scaleX: 0 }}
+          whileInView={{ scaleX: 1 }}
+          transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
+          viewport={{ once: true }}
+        />
       </motion.div>
 
       {/* Right Side - Feature Cards */}
@@ -701,55 +773,796 @@ const LandingPage = () => {
         ))}
       </div>
     </div>
+
+    {/* Stats Bar */}
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.6 }}
+      viewport={{ once: true }}
+      className="mt-16 bg-white rounded-2xl p-8 shadow-lg border border-gray-100"
+    >
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+        {[
+          { number: "50K+", label: "Volunteers" },
+          { number: "100+", label: "Countries" },
+          { number: "$10M+", label: "Funds Raised" },
+          { number: "1M+", label: "Lives Impacted" }
+        ].map((stat, index) => (
+          <motion.div
+            key={stat.label}
+            initial={{ opacity: 0, scale: 0.8 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.8 + index * 0.1 }}
+            viewport={{ once: true }}
+            className="text-center"
+          >
+            <motion.div
+              className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent mb-2"
+              animate={{ 
+                scale: [1, 1.1, 1],
+                transition: { duration: 2, repeat: Infinity, delay: index * 0.5 }
+              }}
+            >
+              {stat.number}
+            </motion.div>
+            <div className="text-gray-600 font-semibold">{stat.label}</div>
+          </motion.div>
+        ))}
+      </div>
+    </motion.div>
   </div>
 </section>
-      {/* Guide Section - Normal static section */}
-      <section id="guide" className="py-20 bg-white">
-        <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-4xl md:text-5xl font-bold mb-4 text-gray-900">How It Works</h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Getting started is simple. Follow these four easy steps to begin making a difference today.
-            </p>
-          </motion.div>
+    {/* Guide Section - Modern & Attractive */}
+<section id="guide" className="py-20 bg-gradient-to-br from-gray-50 to-white relative overflow-hidden">
+  {/* Animated Background */}
+  <div className="absolute inset-0">
+    <div className="absolute top-0 left-0 w-72 h-72 bg-green-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse"></div>
+    <div className="absolute top-0 right-0 w-72 h-72 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse delay-1000"></div>
+    <div className="absolute -bottom-8 left-20 w-72 h-72 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse delay-500"></div>
+  </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {guideSteps.map((step, index) => (
+  <div className="container mx-auto px-4 relative z-10">
+    {/* Section Header */}
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6 }}
+      viewport={{ once: true }}
+      className="text-center mb-16"
+    >
+      <motion.div
+        initial={{ scale: 0 }}
+        whileInView={{ scale: 1 }}
+        transition={{ delay: 0.2, type: "spring" }}
+        viewport={{ once: true }}
+        className="inline-flex items-center gap-2 bg-green-100 text-green-800 px-4 py-2 rounded-full mb-4"
+      >
+        <PlayCircle className="w-5 h-5" />
+        <span className="font-semibold">Simple Process</span>
+      </motion.div>
+      <h2 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent">
+        How It Works
+      </h2>
+      <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+        Start making a difference in just 4 simple steps
+      </p>
+    </motion.div>
+
+    {/* Steps Grid */}
+    <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+      {guideSteps.map((step, index) => (
+        <motion.div
+          key={step.step}
+          initial={{ opacity: 0, y: 50 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ 
+            delay: index * 0.2,
+            type: "spring",
+            stiffness: 100
+          }}
+          viewport={{ once: true }}
+          whileHover={{ 
+            y: -10,
+            scale: 1.02,
+            transition: { type: "spring", stiffness: 400 }
+          }}
+          className="relative group"
+        >
+          {/* Card */}
+          <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl border border-gray-100 transition-all duration-500 h-full flex flex-col relative overflow-hidden">
+            {/* Gradient Overlay on Hover */}
+            <div className="absolute inset-0 bg-gradient-to-br from-green-500/5 to-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            
+            {/* Step Indicator */}
+            <div className="flex items-center justify-between mb-6">
               <motion.div
-                key={step.step}
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                transition={{ 
-                  delay: index * 0.2,
-                  type: "spring",
-                  stiffness: 100
-                }}
+                initial={{ scale: 0 }}
+                whileInView={{ scale: 1 }}
+                transition={{ delay: index * 0.2 + 0.1, type: "spring" }}
                 viewport={{ once: true }}
-                whileHover={{ scale: 1.05 }}
-                className="relative p-6 rounded-xl bg-gray-50 shadow-lg hover:shadow-xl transition-all duration-300 border group"
+                className="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center text-white font-bold text-lg shadow-lg group-hover:scale-110 transition-transform duration-300"
               >
-                <div className="absolute -top-4 -left-4 w-12 h-12 bg-green-600 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg">
-                  {step.step}
-                </div>
-                <step.icon className="w-12 h-12 text-green-600 mb-4 mx-auto" />
-                <h3 className="text-xl font-bold mb-3 text-center text-gray-900">{step.title}</h3>
-                <p className="text-gray-600 mb-4 text-center">{step.description}</p>
-                <div className="flex items-center justify-center text-sm text-green-600 font-semibold">
-                  <Clock className="w-4 h-4 mr-1" />
-                  {step.duration}
-                </div>
+                {step.step}
               </motion.div>
-            ))}
+              
+              {/* Animated Icon */}
+              <motion.div
+                initial={{ scale: 0, rotate: -180 }}
+                whileInView={{ scale: 1, rotate: 0 }}
+                transition={{ delay: index * 0.2 + 0.2, type: "spring" }}
+                viewport={{ once: true }}
+                className="p-3 bg-gradient-to-br from-green-50 to-blue-50 rounded-xl group-hover:from-green-100 group-hover:to-blue-100 transition-colors duration-300"
+              >
+                <motion.div
+                  whileHover={{ 
+                    scale: 1.2,
+                    rotate: 360,
+                    transition: { duration: 0.5 }
+                  }}
+                >
+                  <step.icon className="w-6 h-6 text-green-600" />
+                </motion.div>
+              </motion.div>
+            </div>
+
+            {/* Content */}
+            <motion.h3
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              transition={{ delay: index * 0.2 + 0.3 }}
+              viewport={{ once: true }}
+              className="text-xl font-bold mb-3 text-gray-900 group-hover:text-green-600 transition-colors duration-300"
+            >
+              {step.title}
+            </motion.h3>
+
+            <motion.p
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              transition={{ delay: index * 0.2 + 0.4 }}
+              viewport={{ once: true }}
+              className="text-gray-600 mb-4 flex-grow leading-relaxed"
+            >
+              {step.description}
+            </motion.p>
+
+            {/* Duration & Progress */}
+            <motion.div
+              initial={{ opacity: 0, width: 0 }}
+              whileInView={{ opacity: 1, width: "100%" }}
+              transition={{ delay: index * 0.2 + 0.5, duration: 0.8 }}
+              viewport={{ once: true }}
+              className="flex items-center justify-between mt-auto pt-4 border-t border-gray-100"
+            >
+              <div className="flex items-center text-green-600 font-semibold text-sm">
+                <Clock className="w-4 h-4 mr-2" />
+                {step.duration}
+              </div>
+              
+              {/* Progress Dot */}
+              <motion.div
+                animate={{ 
+                  scale: [1, 1.2, 1],
+                  opacity: [0.7, 1, 0.7]
+                }}
+                transition={{ 
+                  duration: 2, 
+                  repeat: Infinity,
+                  delay: index * 0.5
+                }}
+                className="w-3 h-3 bg-green-500 rounded-full"
+              />
+            </motion.div>
+
+            {/* Shine Effect */}
+            <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+          </div>
+
+          {/* Connection Line (for desktop) */}
+          {index < guideSteps.length - 1 && (
+            <motion.div
+              initial={{ scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              transition={{ delay: index * 0.2 + 0.6, duration: 0.5 }}
+              viewport={{ once: true }}
+              className="hidden lg:block absolute -right-3 top-1/2 w-6 h-0.5 bg-gradient-to-r from-green-500 to-blue-500 transform -translate-y-1/2 z-20"
+              style={{ originX: 0 }}
+            >
+              <motion.div
+                animate={{ 
+                  x: [-10, 10, -10] 
+                }}
+                transition={{ 
+                  duration: 2, 
+                  repeat: Infinity 
+                }}
+                className="w-2 h-2 bg-green-500 rounded-full absolute -right-1 -top-1"
+              />
+            </motion.div>
+          )}
+        </motion.div>
+      ))}
+    </div>
+
+    {/* CTA Section */}
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.8 }}
+      viewport={{ once: true }}
+      className="text-center mt-16"
+    >
+      <div className="bg-white rounded-2xl p-8 shadow-lg border border-gray-100 max-w-2xl mx-auto">
+        <motion.h3
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.9 }}
+          viewport={{ once: true }}
+          className="text-2xl font-bold mb-4 text-gray-900"
+        >
+          Ready to Begin Your Journey?
+        </motion.h3>
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.0 }}
+          viewport={{ once: true }}
+          className="text-gray-600 mb-6"
+        >
+          Join thousands of volunteers making a difference every day
+        </motion.p>
+        <motion.div
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+        >
+          <Button
+            size="lg"
+            className="bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white px-8 py-6 text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 group"
+          >
+            <motion.span
+              animate={{ x: [0, 5, 0] }}
+              transition={{ duration: 2, repeat: Infinity }}
+              className="inline-flex items-center"
+            >
+              Get Started Now
+              <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" />
+            </motion.span>
+          </Button>
+        </motion.div>
+      </div>
+    </motion.div>
+  </div>
+</section>
+{/* Sports Section - Athlete Spotlight */}
+<section id="sports" className="py-20 bg-white relative overflow-hidden">
+  {/* Background Elements */}
+  <div className="absolute inset-0 opacity-5">
+    <div className="absolute top-10 left-10 w-72 h-72 bg-green-200 rounded-full blur-3xl"></div>
+    <div className="absolute bottom-10 right-10 w-96 h-96 bg-green-100 rounded-full blur-3xl"></div>
+  </div>
+
+  <div className="container mx-auto px-4 relative z-10">
+    {/* Section Header */}
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6 }}
+      viewport={{ once: true }}
+      className="text-center mb-16"
+    >
+      <motion.div
+        initial={{ scale: 0 }}
+        whileInView={{ scale: 1 }}
+        transition={{ delay: 0.2, type: "spring" }}
+        viewport={{ once: true }}
+        className="inline-flex items-center gap-2 bg-green-500 text-white px-4 py-2 rounded-full mb-4"
+      >
+        <Award className="w-5 h-5" />
+        <span className="font-semibold">Indian Athlete Spotlight</span>
+      </motion.div>
+      <h2 className="text-4xl md:text-5xl font-bold mb-4 text-gray-900">
+        Supporting Indian Champions
+      </h2>
+      <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+        Meet the inspiring Indian athletes making a difference both on and off the field
+      </p>
+    </motion.div>
+
+    {/* Athletes Grid */}
+    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
+      {/* Athlete 1 - Swimmer */}
+      <motion.div
+        initial={{ opacity: 0, y: 50 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2, type: "spring" }}
+        viewport={{ once: true }}
+        className="h-[550px] [perspective:1000px]"
+      >
+        <div 
+          className="relative w-full h-full transition-all duration-500 [transform-style:preserve-3d] cursor-pointer"
+          onClick={(e) => {
+            const card = e.currentTarget;
+            card.style.transform = card.style.transform === 'rotateY(180deg)' 
+              ? 'rotateY(0deg)' 
+              : 'rotateY(180deg)';
+          }}
+        >
+          {/* Front of Card */}
+          <div className="absolute inset-0 [backface-visibility:hidden] bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+            {/* Square Photo Section */}
+            <div className="h-64 bg-gray-100 relative overflow-hidden">
+              <img 
+                src="/sports-swimmer.jpg" 
+                alt="Priya Sharma - Swimmer"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute top-4 right-4 bg-white/20 backdrop-blur-sm rounded-full px-3 py-1">
+                <span className="text-white text-sm font-semibold">Swimming</span>
+              </div>
+            </div>
+            
+            <div className="p-6">
+              <h3 className="text-2xl font-bold text-gray-900 mb-2">Priya Sharma</h3>
+              <p className="text-green-600 font-semibold mb-4">Asian Games Gold Medalist</p>
+              
+              <div className="space-y-3 mb-4">
+                <div className="flex items-center text-sm text-gray-600">
+                  <Award className="w-4 h-4 mr-2 text-yellow-500" />
+                  2x Asian Games Gold
+                </div>
+                <div className="flex items-center text-sm text-gray-600">
+                  <Target className="w-4 h-4 mr-2 text-green-500" />
+                  8 National Records
+                </div>
+                <div className="flex items-center text-sm text-gray-600">
+                  <Globe className="w-4 h-4 mr-2 text-blue-500" />
+                  Commonwealth Games Medalist
+                </div>
+              </div>
+
+              {/* Donate Button on Front */}
+              <div className="mb-4">
+                <Button 
+                  className="w-full bg-green-600 hover:bg-green-700 text-white h-12 text-base font-semibold"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate("/donate?athlete=priya-sharma");
+                  }}
+                >
+                  <Heart className="w-5 h-5 mr-2" />
+                  Donate Now
+                  <span className="ml-2 bg-white/20 px-2 py-1 rounded text-sm">247</span>
+                </Button>
+              </div>
+
+              <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+                <div className="text-sm text-gray-500 flex items-center">
+                  <span className="animate-pulse">👆</span>
+                  <span className="ml-2">Click for story</span>
+                </div>
+                <div className="text-xs text-gray-400">
+                  View story →
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Back of Card */}
+          <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)] bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl shadow-xl border border-green-100 p-6 overflow-y-auto">
+            <div className="text-center mb-6">
+              <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                <Users className="w-8 h-8 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">Priya's Story</h3>
+              <div className="w-12 h-1 bg-green-500 rounded-full mx-auto"></div>
+            </div>
+            
+            <p className="text-gray-600 text-sm leading-relaxed mb-6">
+              From learning to swim in a local pond in Kerala to winning gold at the Asian Games, 
+              Priya's journey is truly inspirational. She now trains young swimmers from rural areas 
+              and aims to build proper swimming facilities in villages.
+            </p>
+
+            <div className="space-y-3 mb-6">
+              <div className="flex items-center text-sm text-gray-700 bg-white rounded-lg p-3 border border-green-100">
+                <Heart className="w-4 h-4 mr-3 text-red-500" />
+                <div>
+                  <div className="font-semibold">Mission</div>
+                  <div className="text-gray-600">Swimming training for 5,000 rural kids</div>
+                </div>
+              </div>
+              <div className="flex items-center text-sm text-gray-700 bg-white rounded-lg p-3 border border-green-100">
+                <Target className="w-4 h-4 mr-3 text-green-500" />
+                <div>
+                  <div className="font-semibold">Goal</div>
+                  <div className="text-gray-600">₹25 lakhs for village pools</div>
+                </div>
+              </div>
+              <div className="flex items-center text-sm text-gray-700 bg-white rounded-lg p-3 border border-green-100">
+                <Mail className="w-4 h-4 mr-3 text-blue-500" />
+                <div>
+                  <div className="font-semibold">Contact</div>
+                  <div className="text-gray-600">priya.sharma@example.com</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <Button 
+                className="w-full bg-green-600 hover:bg-green-700 text-white h-12 text-base font-semibold"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate("/donate?athlete=priya-sharma");
+                }}
+              >
+                <Heart className="w-5 h-5 mr-2" />
+                Support Priya's Mission
+              </Button>
+              <Button 
+                variant="outline" 
+                className="w-full border-green-300 text-green-600 hover:bg-green-50 h-10"
+                onClick={(e) => e.stopPropagation()}
+              >
+                Contact Priya
+              </Button>
+              <div className="text-center">
+                <button 
+                  className="text-green-600 text-sm hover:underline"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const card = e.currentTarget.closest('[style*="transform"]');
+                    if (card) {
+                      card.style.transform = 'rotateY(0deg)';
+                    }
+                  }}
+                >
+                  ← Back to profile
+                </button>
+              </div>
+            </div>
           </div>
         </div>
-      </section>
+      </motion.div>
 
+      {/* Athlete 2 - Badminton Player */}
+      <motion.div
+        initial={{ opacity: 0, y: 50 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.4, type: "spring" }}
+        viewport={{ once: true }}
+        className="h-[550px] [perspective:1000px]"
+      >
+        <div 
+          className="relative w-full h-full transition-all duration-500 [transform-style:preserve-3d] cursor-pointer"
+          onClick={(e) => {
+            const card = e.currentTarget;
+            card.style.transform = card.style.transform === 'rotateY(180deg)' 
+              ? 'rotateY(0deg)' 
+              : 'rotateY(180deg)';
+          }}
+        >
+          {/* Front of Card */}
+          <div className="absolute inset-0 [backface-visibility:hidden] bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+            {/* Square Photo Section */}
+            <div className="h-64 bg-gray-100 relative overflow-hidden">
+              <img 
+                src="/sports-badminton.jpg" 
+                alt="Rajesh Kumar - Badminton"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute top-4 right-4 bg-white/20 backdrop-blur-sm rounded-full px-3 py-1">
+                <span className="text-white text-sm font-semibold">Badminton</span>
+              </div>
+            </div>
+            
+            <div className="p-6">
+              <h3 className="text-2xl font-bold text-gray-900 mb-2">Rajesh Kumar</h3>
+              <p className="text-green-600 font-semibold mb-4">Commonwealth Games Champion</p>
+              
+              <div className="space-y-3 mb-4">
+                <div className="flex items-center text-sm text-gray-600">
+                  <Award className="w-4 h-4 mr-2 text-yellow-500" />
+                  CWG Gold Medalist
+                </div>
+                <div className="flex items-center text-sm text-gray-600">
+                  <Target className="w-4 h-4 mr-2 text-green-500" />
+                  World No. 8 Ranking
+                </div>
+                <div className="flex items-center text-sm text-gray-600">
+                  <Users className="w-4 h-4 mr-2 text-purple-500" />
+                  Arjuna Award Winner
+                </div>
+              </div>
+
+              {/* Donate Button on Front */}
+              <div className="mb-4">
+                <Button 
+                  className="w-full bg-green-600 hover:bg-green-700 text-white h-12 text-base font-semibold"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate("/donate?athlete=rajesh-kumar");
+                  }}
+                >
+                  <Heart className="w-5 h-5 mr-2" />
+                  Donate Now
+                  <span className="ml-2 bg-white/20 px-2 py-1 rounded text-sm">189</span>
+                </Button>
+              </div>
+
+              <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+                <div className="text-sm text-gray-500 flex items-center">
+                  <span className="animate-pulse">👆</span>
+                  <span className="ml-2">Click for story</span>
+                </div>
+                <div className="text-xs text-gray-400">
+                  View story →
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Back of Card */}
+          <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)] bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl shadow-xl border border-green-100 p-6 overflow-y-auto">
+            <div className="text-center mb-6">
+              <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                <Home className="w-8 h-8 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">Rajesh's Mission</h3>
+              <div className="w-12 h-1 bg-green-500 rounded-full mx-auto"></div>
+            </div>
+            
+            <p className="text-gray-600 text-sm leading-relaxed mb-6">
+              Hailing from a small town in Hyderabad, Rajesh started playing badminton with borrowed rackets. 
+              He now runs "Shuttle Dreams" academy to provide free coaching and equipment to underprivileged children.
+            </p>
+
+            <div className="space-y-3 mb-6">
+              <div className="flex items-center text-sm text-gray-700 bg-white rounded-lg p-3 border border-green-100">
+                <Heart className="w-4 h-4 mr-3 text-red-500" />
+                <div>
+                  <div className="font-semibold">Mission</div>
+                  <div className="text-gray-600">Free badminton coaching for 3,000 kids</div>
+                </div>
+              </div>
+              <div className="flex items-center text-sm text-gray-700 bg-white rounded-lg p-3 border border-green-100">
+                <Target className="w-4 h-4 mr-3 text-green-500" />
+                <div>
+                  <div className="font-semibold">Goal</div>
+                  <div className="text-gray-600">₹30 lakhs for equipment & courts</div>
+                </div>
+              </div>
+              <div className="flex items-center text-sm text-gray-700 bg-white rounded-lg p-3 border border-green-100">
+                <Mail className="w-4 h-4 mr-3 text-blue-500" />
+                <div>
+                  <div className="font-semibold">Contact</div>
+                  <div className="text-gray-600">rajesh.kumar@example.com</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <Button 
+                className="w-full bg-green-600 hover:bg-green-700 text-white h-12 text-base font-semibold"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate("/donate?athlete=rajesh-kumar");
+                }}
+              >
+                <Heart className="w-5 h-5 mr-2" />
+                Support Rajesh's Mission
+              </Button>
+              <Button 
+                variant="outline" 
+                className="w-full border-green-300 text-green-600 hover:bg-green-50 h-10"
+                onClick={(e) => e.stopPropagation()}
+              >
+                Contact Rajesh
+              </Button>
+              <div className="text-center">
+                <button 
+                  className="text-green-600 text-sm hover:underline"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const card = e.currentTarget.closest('[style*="transform"]');
+                    if (card) {
+                      card.style.transform = 'rotateY(0deg)';
+                    }
+                  }}
+                >
+                  ← Back to profile
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Athlete 3 - Archer */}
+      <motion.div
+        initial={{ opacity: 0, y: 50 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.6, type: "spring" }}
+        viewport={{ once: true }}
+        className="h-[550px] [perspective:1000px]"
+      >
+        <div 
+          className="relative w-full h-full transition-all duration-500 [transform-style:preserve-3d] cursor-pointer"
+          onClick={(e) => {
+            const card = e.currentTarget;
+            card.style.transform = card.style.transform === 'rotateY(180deg)' 
+              ? 'rotateY(0deg)' 
+              : 'rotateY(180deg)';
+          }}
+        >
+          {/* Front of Card */}
+          <div className="absolute inset-0 [backface-visibility:hidden] bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+            {/* Square Photo Section */}
+            <div className="h-64 bg-gray-100 relative overflow-hidden">
+              <img 
+                src="/sports-archery.jpg" 
+                alt="Ananya Patel - Archery"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute top-4 right-4 bg-white/20 backdrop-blur-sm rounded-full px-3 py-1">
+                <span className="text-white text-sm font-semibold">Archery</span>
+              </div>
+            </div>
+            
+            <div className="p-6">
+              <h3 className="text-2xl font-bold text-gray-900 mb-2">Ananya Patel</h3>
+              <p className="text-green-600 font-semibold mb-4">World Cup Gold Medalist</p>
+              
+              <div className="space-y-3 mb-4">
+                <div className="flex items-center text-sm text-gray-600">
+                  <Award className="w-4 h-4 mr-2 text-yellow-500" />
+                  3x World Cup Gold
+                </div>
+                <div className="flex items-center text-sm text-gray-600">
+                  <Target className="w-4 h-4 mr-2 text-green-500" />
+                  Asian Championship Record
+                </div>
+                <div className="flex items-center text-sm text-gray-600">
+                  <Star className="w-4 h-4 mr-2 text-blue-500" />
+                  Khel Ratna Awardee
+                </div>
+              </div>
+
+              {/* Donate Button on Front */}
+              <div className="mb-4">
+                <Button 
+                  className="w-full bg-green-600 hover:bg-green-700 text-white h-12 text-base font-semibold"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate("/donate?athlete=ananya-patel");
+                  }}
+                >
+                  <Heart className="w-5 h-5 mr-2" />
+                  Donate Now
+                  <span className="ml-2 bg-white/20 px-2 py-1 rounded text-sm">312</span>
+                </Button>
+              </div>
+
+              <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+                <div className="text-sm text-gray-500 flex items-center">
+                  <span className="animate-pulse">👆</span>
+                  <span className="ml-2">Click for story</span>
+                </div>
+                <div className="text-xs text-gray-400">
+                  View story →
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Back of Card */}
+          <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)] bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl shadow-xl border border-green-100 p-6 overflow-y-auto">
+            <div className="text-center mb-6">
+              <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                <Star className="w-8 h-8 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">Ananya's Vision</h3>
+              <div className="w-12 h-1 bg-green-500 rounded-full mx-auto"></div>
+            </div>
+            
+            <p className="text-gray-600 text-sm leading-relaxed mb-6">
+              From a remote village in Gujarat to world championships, Ananya's precision and dedication 
+              have made her a role model. She focuses on training young girls in archery and promoting 
+              sports as a career for women in rural India.
+            </p>
+
+            <div className="space-y-3 mb-6">
+              <div className="flex items-center text-sm text-gray-700 bg-white rounded-lg p-3 border border-green-100">
+                <Heart className="w-4 h-4 mr-3 text-red-500" />
+                <div>
+                  <div className="font-semibold">Mission</div>
+                  <div className="text-gray-600">Archery training for 2,000 rural girls</div>
+                </div>
+              </div>
+              <div className="flex items-center text-sm text-gray-700 bg-white rounded-lg p-3 border border-green-100">
+                <Target className="w-4 h-4 mr-3 text-green-500" />
+                <div>
+                  <div className="font-semibold">Goal</div>
+                  <div className="text-gray-600">₹20 lakhs for equipment & coaching</div>
+                </div>
+              </div>
+              <div className="flex items-center text-sm text-gray-700 bg-white rounded-lg p-3 border border-green-100">
+                <Mail className="w-4 h-4 mr-3 text-blue-500" />
+                <div>
+                  <div className="font-semibold">Contact</div>
+                  <div className="text-gray-600">ananya.patel@example.com</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <Button 
+                className="w-full bg-green-600 hover:bg-green-700 text-white h-12 text-base font-semibold"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate("/donate?athlete=ananya-patel");
+                }}
+              >
+                <Heart className="w-5 h-5 mr-2" />
+                Support Ananya's Mission
+              </Button>
+              <Button 
+                variant="outline" 
+                className="w-full border-green-300 text-green-600 hover:bg-green-50 h-10"
+                onClick={(e) => e.stopPropagation()}
+              >
+                Contact Ananya
+              </Button>
+              <div className="text-center">
+                <button 
+                  className="text-green-600 text-sm hover:underline"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const card = e.currentTarget.closest('[style*="transform"]');
+                    if (card) {
+                      card.style.transform = 'rotateY(0deg)';
+                    }
+                  }}
+                >
+                  ← Back to profile
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+
+    {/* CTA Section */}
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.8 }}
+      viewport={{ once: true }}
+      className="text-center mt-16"
+    >
+      <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl p-8 border border-green-200 max-w-2xl mx-auto">
+        <h3 className="text-2xl font-bold text-gray-900 mb-4">Support Indian Athletes</h3>
+        <p className="text-gray-600 mb-6">
+          Your donation helps Indian athletes continue their inspiring work in communities across the country
+        </p>
+        <div className="flex flex-wrap gap-4 justify-center">
+          <Button 
+            size="lg" 
+            className="bg-green-600 hover:bg-green-700 text-white px-8"
+            onClick={() => navigate("/donate")}
+          >
+            <Heart className="w-5 h-5 mr-2" />
+            Donate to All Campaigns
+          </Button>
+          <Button size="lg" variant="outline" className="border-green-600 text-green-600 hover:bg-green-50">
+            Become a Sponsor
+          </Button>
+        </div>
+      </div>
+    </motion.div>
+  </div>
+</section>
       {/* ONLY What We Do Section has the special vertical scroll animation with WHITE background */}
       <WhatWeDoSectionEnhanced />
 
