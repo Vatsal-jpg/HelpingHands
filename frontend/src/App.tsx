@@ -19,6 +19,8 @@ import BrowseEvents from "./pages/dashboards/volunteer/BrowseEvents";
 import MyEvents from "./pages/dashboards/volunteer/MyEvents";
 import Impact from "./pages/dashboards/volunteer/Impact";
 import Communities from "./pages/dashboards/volunteer/Communities";
+import Profile from "./pages/dashboards/volunteer/Profile";
+
 
 // Donor Dashboard
 import DonorDashboard from "./pages/dashboards/donor/DonorDashboard";
@@ -57,6 +59,7 @@ const App = () => (
             <Route path="/dashboard/volunteer/my-events" element={<MyEvents />} />
             <Route path="/dashboard/volunteer/impact" element={<Impact />} />
             <Route path="/dashboard/volunteer/communities" element={<Communities />} />
+            <Route path="/dashboard/volunteer/profile" element={<Profile />} />
             
             {/* Donor Dashboard */}
             <Route path="/dashboard/donor" element={<DonorDashboard />} />

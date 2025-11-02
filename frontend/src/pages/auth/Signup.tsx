@@ -14,13 +14,17 @@ import {
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
-import validator from "validator"; // <-- added external library
+import validator from "validator";
+import Onboarding from "@/components/Onboarding"; // Import the Onboarding component
 
 const Signup = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { register } = useAuth();
   const role = searchParams.get("role") || "volunteer";
+
+  // Add state to track if signup is complete
+  const [showOnboarding, setShowOnboarding] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -68,15 +72,9 @@ const Signup = () => {
 
       if (res.success) {
         toast.success(`Account created successfully! Welcome, ${formData.name}!`);
-
-        const dashboardMap = {
-          volunteer: "/dashboard/volunteer",
-          donor: "/dashboard/donor",
-          ngo: "/dashboard/ngo",
-          company: "/dashboard/company",
-        };
-
-        navigate(dashboardMap[role] || "/dashboard/volunteer");
+        
+        // Show onboarding instead of navigating directly to dashboard
+        setShowOnboarding(true);
       } else {
         toast.error(res.message || "Signup failed. Please try again.");
       }
@@ -85,6 +83,23 @@ const Signup = () => {
       console.error(error);
     }
   };
+
+  // Handle onboarding completion
+  const handleOnboardingComplete = () => {
+    const dashboardMap = {
+      volunteer: "/dashboard/volunteer",
+      donor: "/dashboard/donor",
+      ngo: "/dashboard/ngo",
+      company: "/dashboard/company",
+    };
+
+    navigate(dashboardMap[role] || "/dashboard/volunteer");
+  };
+
+  // Show onboarding if signup is complete
+  if (showOnboarding) {
+    return <Onboarding role={role} onComplete={handleOnboardingComplete} />;
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-accent/5 flex items-center justify-center p-4">
