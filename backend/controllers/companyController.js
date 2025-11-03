@@ -94,6 +94,7 @@ export const loginCompany = async (req, res) => {
         name: company.name,
         email: company.email,
         phone: company.phone,
+        onboardingCompleted: company.onboardingCompleted,
       },
       token,
     });
@@ -116,10 +117,92 @@ export const getCompanyProfile = async (req, res) => {
         name: company.name,
         email: company.email,
         phone: company.phone,
+        profileImage: company.profileImage,
+        location: company.location,
+        bio: company.bio,
+        interests: company.interests,
+        companySize: company.companySize,
+        industry: company.industry,
+        experience: company.experience,
+        onboardingCompleted: company.onboardingCompleted,
       },
     });
   } catch (error) {
     logger.error(`Company profile error: ${error.message}`);
     res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @route POST /api/companies/onboarding
+export const completeCompanyOnboarding = async (req, res) => {
+  try {
+    const companyId = req.company._id;
+    const {
+      profileImage,
+      location,
+      bio,
+      interests,
+      companySize,
+      industry,
+      experience,
+    } = req.body;
+
+    logger.info(`Onboarding attempt for company: ${req.company.email}`);
+
+    // Validate required fields
+    if (!location) {
+      logger.warn("Company onboarding failed — location missing");
+      return res.status(400).json({
+        success: false,
+        message: "Location is required",
+      });
+    }
+
+    if (!interests || !Array.isArray(interests) || interests.length === 0) {
+      logger.warn("Company onboarding failed — no interests selected");
+      return res.status(400).json({
+        success: false,
+        message: "At least one interest is required",
+      });
+    }
+
+    // Update company with onboarding data
+    const updatedCompany = await Company.findByIdAndUpdate(
+      companyId,
+      {
+        profileImage: profileImage || undefined,
+        location,
+        bio: bio || undefined,
+        interests,
+        companySize: companySize || undefined,
+        industry: industry || undefined,
+        experience: experience || undefined,
+        onboardingCompleted: true,
+      },
+      { new: true, runValidators: true }
+    ).select("-password");
+
+    if (!updatedCompany) {
+      logger.error("Company not found during onboarding");
+      return res.status(404).json({
+        success: false,
+        message: "Company not found",
+      });
+    }
+
+    logger.info(`Onboarding completed for company: ${updatedCompany.email}`);
+
+    res.status(200).json({
+      success: true,
+      message: "Onboarding completed successfully",
+      company: updatedCompany,
+    });
+  } catch (error) {
+    logger.error(`Company onboarding error: ${error.message}`);
+    res.status(500).json({
+      success: false,
+      message: "Failed to complete onboarding",
+      error: error.message,
+    });
   }
 };

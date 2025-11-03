@@ -1,3 +1,4 @@
+// backend/controllers/volunteerController.js
 import Volunteer from "../models/Volunteer.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -111,6 +112,7 @@ export const loginVolunteer = async (req, res) => {
         name: volunteer.name,
         email: volunteer.email,
         phone: volunteer.phone,
+        onboardingCompleted: volunteer.onboardingCompleted,
       },
       token,
     });
@@ -121,7 +123,7 @@ export const loginVolunteer = async (req, res) => {
 };
 
 // @route GET /api/volunteers/profile-volunteer
-export const getProfile = async (req, res) => {
+export const getVolunteerProfile = async (req, res) => {
   try {
     const volunteer = req.volunteer;
     logger.info(`Profile fetched for: ${volunteer.email}`);
@@ -133,10 +135,92 @@ export const getProfile = async (req, res) => {
         name: volunteer.name,
         email: volunteer.email,
         phone: volunteer.phone,
+        profileImage: volunteer.profileImage,
+        location: volunteer.location,
+        bio: volunteer.bio,
+        interests: volunteer.interests,
+        availability: volunteer.availability,
+        skills: volunteer.skills,
+        experience: volunteer.experience,
+        onboardingCompleted: volunteer.onboardingCompleted,
       },
     });
   } catch (error) {
     logger.error(`Profile fetch error: ${error.message}`);
     res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @route POST /api/volunteers/onboarding
+export const completeVolunteerOnboarding = async (req, res) => {
+  try {
+    const volunteerId = req.volunteer._id;
+    const {
+      profileImage,
+      location,
+      bio,
+      interests,
+      availability,
+      skills,
+      experience,
+    } = req.body;
+
+    logger.info(`Onboarding attempt for volunteer: ${req.volunteer.email}`);
+
+    // Validate required fields
+    if (!location) {
+      logger.warn("Onboarding failed — location missing");
+      return res.status(400).json({
+        success: false,
+        message: "Location is required",
+      });
+    }
+
+    if (!interests || !Array.isArray(interests) || interests.length === 0) {
+      logger.warn("Onboarding failed — no interests selected");
+      return res.status(400).json({
+        success: false,
+        message: "At least one interest is required",
+      });
+    }
+
+    // Update volunteer with onboarding data
+    const updatedVolunteer = await Volunteer.findByIdAndUpdate(
+      volunteerId,
+      {
+        profileImage: profileImage || undefined,
+        location,
+        bio: bio || undefined,
+        interests,
+        availability: availability || undefined,
+        skills: skills || [],
+        experience: experience || undefined,
+        onboardingCompleted: true,
+      },
+      { new: true, runValidators: true }
+    ).select("-password");
+
+    if (!updatedVolunteer) {
+      logger.error("Volunteer not found during onboarding");
+      return res.status(404).json({
+        success: false,
+        message: "Volunteer not found",
+      });
+    }
+
+    logger.info(`Onboarding completed for: ${updatedVolunteer.email}`);
+
+    res.status(200).json({
+      success: true,
+      message: "Onboarding completed successfully",
+      volunteer: updatedVolunteer,
+    });
+  } catch (error) {
+    logger.error(`Onboarding error: ${error.message}`);
+    res.status(500).json({
+      success: false,
+      message: "Failed to complete onboarding",
+      error: error.message,
+    });
   }
 };

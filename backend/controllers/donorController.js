@@ -1,3 +1,4 @@
+// backend/controllers/donorController.js
 import Donor from "../models/Donor.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -112,6 +113,7 @@ export const loginDonor = async (req, res) => {
         name: donor.name,
         email: donor.email,
         phone: donor.phone,
+        onboardingCompleted: donor.onboardingCompleted,
       },
       token,
     });
@@ -134,10 +136,87 @@ export const getDonorProfile = async (req, res) => {
         name: donor.name,
         email: donor.email,
         phone: donor.phone,
+        profileImage: donor.profileImage,
+        location: donor.location,
+        bio: donor.bio,
+        interests: donor.interests,
+        experience: donor.experience,
+        onboardingCompleted: donor.onboardingCompleted,
       },
     });
   } catch (error) {
     logger.error(`Donor profile fetch error: ${error.message}`);
     res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @route POST /api/donors/onboarding
+export const completeDonorOnboarding = async (req, res) => {
+  try {
+    const donor = req.volunteer || req.donor; // reusing same middleware
+    const donorId = donor._id;
+    const {
+      profileImage,
+      location,
+      bio,
+      interests,
+      experience,
+    } = req.body;
+
+    logger.info(`Onboarding attempt for donor: ${donor.email}`);
+
+    // Validate required fields
+    if (!location) {
+      logger.warn("Donor onboarding failed — location missing");
+      return res.status(400).json({
+        success: false,
+        message: "Location is required",
+      });
+    }
+
+    if (!interests || !Array.isArray(interests) || interests.length === 0) {
+      logger.warn("Donor onboarding failed — no interests selected");
+      return res.status(400).json({
+        success: false,
+        message: "At least one interest is required",
+      });
+    }
+
+    // Update donor with onboarding data
+    const updatedDonor = await Donor.findByIdAndUpdate(
+      donorId,
+      {
+        profileImage: profileImage || undefined,
+        location,
+        bio: bio || undefined,
+        interests,
+        experience: experience || undefined,
+        onboardingCompleted: true,
+      },
+      { new: true, runValidators: true }
+    ).select("-password");
+
+    if (!updatedDonor) {
+      logger.error("Donor not found during onboarding");
+      return res.status(404).json({
+        success: false,
+        message: "Donor not found",
+      });
+    }
+
+    logger.info(`Onboarding completed for donor: ${updatedDonor.email}`);
+
+    res.status(200).json({
+      success: true,
+      message: "Onboarding completed successfully",
+      donor: updatedDonor,
+    });
+  } catch (error) {
+    logger.error(`Donor onboarding error: ${error.message}`);
+    res.status(500).json({
+      success: false,
+      message: "Failed to complete onboarding",
+      error: error.message,
+    });
   }
 };

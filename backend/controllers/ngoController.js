@@ -1,3 +1,4 @@
+// backend/controllers/ngoController.js
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import winston from "winston";
@@ -21,7 +22,6 @@ const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "1d" });
 };
 
-// ✅ REGISTER NGO
 // @route POST /api/ngos/register-ngo
 export const registerNGO = async (req, res) => {
   try {
@@ -71,7 +71,6 @@ export const registerNGO = async (req, res) => {
   }
 };
 
-// ✅ LOGIN NGO
 // @route POST /api/ngos/login-ngo
 export const loginNGO = async (req, res) => {
   try {
@@ -113,6 +112,7 @@ export const loginNGO = async (req, res) => {
         name: ngo.name,
         email: ngo.email,
         phone: ngo.phone,
+        onboardingCompleted: ngo.onboardingCompleted,
       },
       token,
     });
@@ -122,7 +122,6 @@ export const loginNGO = async (req, res) => {
   }
 };
 
-// ✅ GET NGO PROFILE
 // @route GET /api/ngos/profile-ngo
 export const getNGOProfile = async (req, res) => {
   try {
@@ -140,10 +139,95 @@ export const getNGOProfile = async (req, res) => {
         name: ngo.name,
         email: ngo.email,
         phone: ngo.phone,
+        profileImage: ngo.profileImage,
+        location: ngo.location,
+        bio: ngo.bio,
+        interests: ngo.interests,
+        organizationName: ngo.organizationName,
+        organizationType: ngo.organizationType,
+        skills: ngo.skills,
+        experience: ngo.experience,
+        onboardingCompleted: ngo.onboardingCompleted,
       },
     });
   } catch (error) {
     logger.error(`NGO profile fetch error: ${error.message}`);
     res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @route POST /api/ngos/onboarding
+export const completeNGOOnboarding = async (req, res) => {
+  try {
+    const ngoId = req.ngo._id;
+    const {
+      profileImage,
+      location,
+      bio,
+      interests,
+      organizationName,
+      organizationType,
+      skills,
+      experience,
+    } = req.body;
+
+    logger.info(`Onboarding attempt for NGO: ${req.ngo.email}`);
+
+    // Validate required fields
+    if (!location) {
+      logger.warn("NGO onboarding failed — location missing");
+      return res.status(400).json({
+        success: false,
+        message: "Location is required",
+      });
+    }
+
+    if (!interests || !Array.isArray(interests) || interests.length === 0) {
+      logger.warn("NGO onboarding failed — no interests selected");
+      return res.status(400).json({
+        success: false,
+        message: "At least one interest is required",
+      });
+    }
+
+    // Update NGO with onboarding data
+    const updatedNGO = await NGO.findByIdAndUpdate(
+      ngoId,
+      {
+        profileImage: profileImage || undefined,
+        location,
+        bio: bio || undefined,
+        interests,
+        organizationName: organizationName || undefined,
+        organizationType: organizationType || undefined,
+        skills: skills || [],
+        experience: experience || undefined,
+        onboardingCompleted: true,
+      },
+      { new: true, runValidators: true }
+    ).select("-password");
+
+    if (!updatedNGO) {
+      logger.error("NGO not found during onboarding");
+      return res.status(404).json({
+        success: false,
+        message: "NGO not found",
+      });
+    }
+
+    logger.info(`Onboarding completed for NGO: ${updatedNGO.email}`);
+
+    res.status(200).json({
+      success: true,
+      message: "Onboarding completed successfully",
+      ngo: updatedNGO,
+    });
+  } catch (error) {
+    logger.error(`NGO onboarding error: ${error.message}`);
+    res.status(500).json({
+      success: false,
+      message: "Failed to complete onboarding",
+      error: error.message,
+    });
   }
 };
