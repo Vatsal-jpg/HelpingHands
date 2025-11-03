@@ -1,3 +1,4 @@
+"use client";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -9,25 +10,26 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Upload, User, ArrowRight, ArrowLeft, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useCloudinaryUpload } from "@/hooks/useCloudinaryUpload";
+import axios from "axios";
 
 const Onboarding = ({ role, onComplete }) => {
   const [step, setStep] = useState(1);
-  const [profileImage, setProfileImage] = useState(null);
-  const [imagePreview, setImagePreview] = useState(null);
-  const [cloudinaryUrl, setCloudinaryUrl] = useState(null);
+  const [profileImage, setProfileImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [cloudinaryUrl, setCloudinaryUrl] = useState<string | null>(null);
   const { uploadImage, uploading } = useCloudinaryUpload();
 
   const [formData, setFormData] = useState({
     location: "",
     bio: "",
-    interests: [],
+    interests: [] as string[],
     availability: "",
     organizationName: "",
     organizationType: "",
     companySize: "",
     industry: "",
     experience: "",
-    skills: [],
+    skills: [] as string[],
   });
 
   const eventTypes = [
@@ -56,7 +58,7 @@ const Onboarding = ({ role, onComplete }) => {
     "Social Media Management",
   ];
 
-  const handleImageUpload = async (e) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -73,21 +75,23 @@ const Onboarding = ({ role, onComplete }) => {
     setProfileImage(file);
     const reader = new FileReader();
     reader.onloadend = () => {
-      setImagePreview(reader.result);
+      setImagePreview(reader.result as string);
     };
     reader.readAsDataURL(file);
 
-    // Upload to Cloudinary
+    console.log("Uploading to Cloudinary...");
     const url = await uploadImage(file);
     if (url) {
+      console.log("✅ Cloudinary upload success:", url);
       setCloudinaryUrl(url);
       toast.success("Profile picture uploaded!");
     } else {
+      console.error("❌ Cloudinary upload failed");
       toast.error("Failed to upload image");
     }
   };
 
-  const handleInterestToggle = (interest) => {
+  const handleInterestToggle = (interest: string) => {
     setFormData((prev) => ({
       ...prev,
       interests: prev.interests.includes(interest)
@@ -96,7 +100,7 @@ const Onboarding = ({ role, onComplete }) => {
     }));
   };
 
-  const handleSkillToggle = (skill) => {
+  const handleSkillToggle = (skill: string) => {
     setFormData((prev) => ({
       ...prev,
       skills: prev.skills.includes(skill)
@@ -117,24 +121,147 @@ const Onboarding = ({ role, onComplete }) => {
     setStep((prev) => prev + 1);
   };
 
-  const handleBack = () => {
-    setStep((prev) => prev - 1);
+  const handleBack = () => setStep((prev) => prev - 1);
+
+  // const handleSubmit = async () => {
+  //   const onboardingData = {
+  //     profileImage: cloudinaryUrl || imagePreview,
+  //     location: formData.location,
+  //     bio: formData.bio,
+  //     interests: formData.interests,
+  //     skills: formData.skills,
+  //     experience: formData.experience,
+  //     availability: formData.availability,
+  //     organizationName: formData.organizationName,
+  //     organizationType: formData.organizationType,
+  //     companySize: formData.companySize,
+  //     industry: formData.industry,
+  //   };
+
+  //   console.log("📤 Sending onboarding data:", onboardingData);
+
+  //   try {
+  //     const token = localStorage.getItem("token");
+  //     if (!token) {
+  //       toast.error("Authentication error — please log in again");
+  //       return;
+  //     }
+
+  //     let endpoint = "";
+  //     if (role === "volunteer") endpoint = "/api/volunteers/onboarding";
+  //     else if (role === "ngo") endpoint = "/api/ngos/onboarding";
+  //     else if (role === "company") endpoint = "/api/companies/onboarding";
+  //     else if (role === "donor") endpoint = "/api/donors/onboarding";
+  //     else {
+  //       toast.error("Invalid role specified");
+  //       return;
+  //     }
+
+  //     console.log(`🔗 POST ${endpoint}`);
+
+  //     const response = await axios.post(
+  //       endpoint,
+  //       onboardingData,
+  //       {
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //           Authorization: `Bearer ${token}`,
+  //         },
+  //       }
+  //     );
+
+  //     console.log("✅ Onboarding response:", response.data);
+  //     toast.success("Profile setup complete!");
+  //     onComplete();
+  //   } catch (error: any) {
+  //     console.error("❌ Onboarding API error:", error.response?.data || error.message);
+  //     toast.error(error.response?.data?.message || "Onboarding failed");
+  //   }
+  // };
+
+  const handleSubmit = async () => {
+  let onboardingData: Record<string, any> = {
+    profileImage: cloudinaryUrl || imagePreview,
+    location: formData.location,
+    bio: formData.bio,
+    interests: formData.interests,
   };
 
-  const handleSubmit = () => {
-    // Prepare data for API (to be implemented)
-    const onboardingData = {
-      profileImage: cloudinaryUrl || imagePreview,
-      ...formData,
-      role,
-    };
-    
-    console.log("Onboarding data ready for API:", onboardingData);
+  switch (role) {
+    case "volunteer":
+      onboardingData = {
+        ...onboardingData,
+        availability: formData.availability,
+        skills: formData.skills,
+        experience: formData.experience,
+      };
+      break;
+
+    case "ngo":
+      onboardingData = {
+        ...onboardingData,
+        organizationName: formData.organizationName,
+        organizationType: formData.organizationType,
+        skills: formData.skills,
+        experience: formData.experience,
+      };
+      break;
+
+    case "company":
+      onboardingData = {
+        ...onboardingData,
+        companySize: formData.companySize,
+        industry: formData.industry,
+        experience: formData.experience,
+      };
+      break;
+
+    case "donor":
+      onboardingData = {
+        ...onboardingData,
+        donationInterest: formData.interests,
+        bio: formData.bio,
+      };
+      break;
+
+    default:
+      toast.error("Invalid role specified");
+      return;
+  }
+
+  console.log(`📤 Final ${role} onboarding data:`, onboardingData);
+
+  try {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      toast.error("Authentication error — please log in again");
+      return;
+    }
+
+    let endpoint = "";
+    if (role === "volunteer") endpoint = "http://localhost:5000/api/volunteers/onboarding";
+    else if (role === "ngo") endpoint = "http://localhost:5000/api/ngos/onboarding";
+    else if (role === "company") endpoint = "http://localhost:5000/api/companies/onboarding";
+    else if (role === "donor") endpoint = "http://localhost:5000/api/donors/onboarding";
+
+    console.log(`🔗 POST ${endpoint}`);
+
+    const response = await axios.post(endpoint, onboardingData, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    console.log("✅ Onboarding response:", response.data);
     toast.success("Profile setup complete!");
-    
-    // Navigate to dashboard
     onComplete();
-  };
+  } catch (error: any) {
+    console.error("❌ Onboarding API error:", error.response?.data || error.message);
+    toast.error(error.response?.data?.message || "Onboarding failed");
+  }
+};
+
 
   const renderStep = () => {
     switch (step) {
@@ -149,7 +276,9 @@ const Onboarding = ({ role, onComplete }) => {
           >
             <div className="text-center">
               <h2 className="text-2xl font-bold mb-2">Profile Picture</h2>
-              <p className="text-muted-foreground">Upload a photo to personalize your profile</p>
+              <p className="text-muted-foreground">
+                Upload a photo to personalize your profile
+              </p>
             </div>
 
             <div className="flex flex-col items-center space-y-4">
@@ -211,7 +340,9 @@ const Onboarding = ({ role, onComplete }) => {
                   id="location"
                   placeholder="e.g., Mumbai, Maharashtra"
                   value={formData.location}
-                  onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, location: e.target.value })
+                  }
                 />
               </div>
 
@@ -221,7 +352,9 @@ const Onboarding = ({ role, onComplete }) => {
                   id="bio"
                   placeholder={`Tell us about yourself as a ${role}...`}
                   value={formData.bio}
-                  onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, bio: e.target.value })
+                  }
                   rows={4}
                 />
               </div>
@@ -233,7 +366,9 @@ const Onboarding = ({ role, onComplete }) => {
                     id="availability"
                     placeholder="e.g., Weekends, Evenings"
                     value={formData.availability}
-                    onChange={(e) => setFormData({ ...formData, availability: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, availability: e.target.value })
+                    }
                   />
                 </div>
               )}
@@ -247,7 +382,10 @@ const Onboarding = ({ role, onComplete }) => {
                       placeholder="Your NGO name"
                       value={formData.organizationName}
                       onChange={(e) =>
-                        setFormData({ ...formData, organizationName: e.target.value })
+                        setFormData({
+                          ...formData,
+                          organizationName: e.target.value,
+                        })
                       }
                     />
                   </div>
@@ -258,7 +396,10 @@ const Onboarding = ({ role, onComplete }) => {
                       placeholder="e.g., Charity, Foundation, Trust"
                       value={formData.organizationType}
                       onChange={(e) =>
-                        setFormData({ ...formData, organizationType: e.target.value })
+                        setFormData({
+                          ...formData,
+                          organizationType: e.target.value,
+                        })
                       }
                     />
                   </div>
@@ -274,7 +415,10 @@ const Onboarding = ({ role, onComplete }) => {
                       placeholder="e.g., 50-200 employees"
                       value={formData.companySize}
                       onChange={(e) =>
-                        setFormData({ ...formData, companySize: e.target.value })
+                        setFormData({
+                          ...formData,
+                          companySize: e.target.value,
+                        })
                       }
                     />
                   </div>
@@ -284,7 +428,9 @@ const Onboarding = ({ role, onComplete }) => {
                       id="industry"
                       placeholder="e.g., Technology, Finance, Healthcare"
                       value={formData.industry}
-                      onChange={(e) => setFormData({ ...formData, industry: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, industry: e.target.value })
+                      }
                     />
                   </div>
                 </>
@@ -346,9 +492,7 @@ const Onboarding = ({ role, onComplete }) => {
           >
             <div className="text-center">
               <h2 className="text-2xl font-bold mb-2">Skills & Experience</h2>
-              <p className="text-muted-foreground">
-                Help us understand your expertise
-              </p>
+              <p className="text-muted-foreground">Help us understand your expertise</p>
             </div>
 
             <div className="space-y-4">
@@ -387,7 +531,9 @@ const Onboarding = ({ role, onComplete }) => {
                   id="experience"
                   placeholder="Share your relevant experience..."
                   value={formData.experience}
-                  onChange={(e) => setFormData({ ...formData, experience: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, experience: e.target.value })
+                  }
                   rows={4}
                 />
               </div>
@@ -437,7 +583,10 @@ const Onboarding = ({ role, onComplete }) => {
             </Button>
 
             {step < totalSteps ? (
-              <Button onClick={handleNext} className="gap-2 bg-accent hover:bg-accent/90">
+              <Button
+                onClick={handleNext}
+                className="gap-2 bg-accent hover:bg-accent/90"
+              >
                 Next
                 <ArrowRight className="w-4 h-4" />
               </Button>

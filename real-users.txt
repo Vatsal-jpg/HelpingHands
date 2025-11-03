@@ -5,3 +5,24 @@ siddhj02@gmail.com
 test:
 test@mails.com
 Test@123
+vansh Jain:
+vansh@mail.com
+Vansh@123
+Vishwesh Nair:
+vishwesh.nair23@spit.ac.in
+Vishwesh@123
+
+Donor:
+donor-test:
+donor@mail.com
+Donor@123
+
+NGO:
+n-g-o:
+ngo@mail.com
+Ngo@1234
+
+Company:
+company:
+comp@mail.com
+Comp@123
