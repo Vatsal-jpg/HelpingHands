@@ -1,7 +1,7 @@
 import DashboardSidebar from "@/components/DashboardSidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Building2, Users, DollarSign, TrendingUp, Plus, LogOut, Award } from "lucide-react";
+import { Building2, Users, TrendingUp, Plus, LogOut, Award } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 
@@ -13,13 +13,12 @@ const CompanyDashboard = () => {
     { name: "Create ESG Program", path: "/dashboard/company/create-program", icon: <Plus className="w-5 h-5" /> },
     { name: "Manage Programs", path: "/dashboard/company/programs", icon: <Building2 className="w-5 h-5" /> },
     { name: "Employee Participation", path: "/dashboard/company/employees", icon: <Users className="w-5 h-5" /> },
-    { name: "Sponsorships", path: "/dashboard/company/sponsorships", icon: <DollarSign className="w-5 h-5" /> },
   ];
 
   const stats = [
     { label: "Active Programs", value: "5", icon: Building2, color: "text-blue-500" },
     { label: "Employee Volunteers", value: "127", icon: Users, color: "text-green-500" },
-    { label: "CSR Investment", value: "$125K", icon: DollarSign, color: "text-purple-500" },
+    { label: "CSR Investment", value: "$125K", icon: Award, color: "text-purple-500" },
     { label: "Impact Score", value: "8.5/10", icon: Award, color: "text-orange-500" },
   ];
 
@@ -122,7 +121,7 @@ const CompanyDashboard = () => {
                         {program.employees} employees
                       </span>
                       <span className="flex items-center gap-1">
-                        <DollarSign className="w-4 h-4" />
+                        <Award className="w-4 h-4" />
                         ${program.budget.toLocaleString()} budget
                       </span>
                       <span className="text-accent">{program.impact}</span>
@@ -147,7 +146,7 @@ const CompanyDashboard = () => {
         </Card>
 
         {/* Quick Actions */}
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-2 gap-6">
           <Card 
             className="cursor-pointer hover:shadow-lg transition-shadow" 
             onClick={() => navigate("/dashboard/company/employees")}
@@ -156,16 +155,6 @@ const CompanyDashboard = () => {
               <Users className="w-12 h-12 text-accent mb-2" />
               <CardTitle>Employee Engagement</CardTitle>
               <CardDescription>Track volunteer participation</CardDescription>
-            </CardHeader>
-          </Card>
-          <Card 
-            className="cursor-pointer hover:shadow-lg transition-shadow" 
-            onClick={() => navigate("/dashboard/company/sponsorships")}
-          >
-            <CardHeader>
-              <DollarSign className="w-12 h-12 text-accent mb-2" />
-              <CardTitle>Sponsorship Management</CardTitle>
-              <CardDescription>View and manage sponsorships</CardDescription>
             </CardHeader>
           </Card>
           <Card className="cursor-pointer hover:shadow-lg transition-shadow">

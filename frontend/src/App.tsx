@@ -29,10 +29,11 @@ import DonorImpact from "./pages/dashboards/donor/DonorImpact";
 
 // NGO Dashboard
 import NGODashboard from "./pages/dashboards/ngo/NGODashboard";
+import CreateNGOCampaign from "./pages/dashboards/ngo/CreateNGOCampaign"; // Fixed import name
 
 // Company Dashboard
 import CompanyDashboard from "./pages/dashboards/company/CompanyDashboard";
-import CreateESGProgram from "./pages/dashboards/company/CreateESGProgram"; // Add this import
+import CreateESGProgram from "./pages/dashboards/company/CreateESGProgram";
 import ManageEvents from "./pages/dashboards/company/ManageEvent";
 import EmployeeParticipation from "./pages/dashboards/company/EmployeeParticipation";
 
@@ -71,13 +72,13 @@ const App = () => (
             
             {/* NGO Dashboard */}
             <Route path="/dashboard/ngo" element={<NGODashboard />} />
+            <Route path="/dashboard/ngo/create-campaign" element={<CreateNGOCampaign />} /> {/* Fixed component name */}
             
             {/* Company Dashboard */}
             <Route path="/dashboard/company" element={<CompanyDashboard />} />
-            <Route path="/dashboard/company/create-program" element={<CreateESGProgram />} /> {/* Fixed this line */}
-            <Route path="/dashboard/company/programs" element={<ManageEvents />} /> {/* Fixed this line */}
-            <Route path="/dashboard/company/employees" element={<EmployeeParticipation />} /> {/* Fixed this line */}
-
+            <Route path="/dashboard/company/create-program" element={<CreateESGProgram />} />
+            <Route path="/dashboard/company/programs" element={<ManageEvents />} />
+            <Route path="/dashboard/company/employees" element={<EmployeeParticipation />} />
 
             {/* 404 */}
             <Route path="*" element={<NotFound />} />

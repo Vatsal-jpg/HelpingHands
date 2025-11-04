@@ -103,7 +103,6 @@ const EmployeeParticipation = () => {
     { name: "Create ESG Program", path: "/dashboard/company/create-program", icon: <Plus className="w-5 h-5" /> },
     { name: "Manage Programs", path: "/dashboard/company/programs", icon: <Building2 className="w-5 h-5" /> },
     { name: "Employee Participation", path: "/dashboard/company/employees", icon: <Users className="w-5 h-5" /> },
-    { name: "Sponsorships", path: "/dashboard/company/sponsorships", icon: <DollarSign className="w-5 h-5" /> },
   ];
 
   // Departments for filtering
@@ -252,34 +251,7 @@ const EmployeeParticipation = () => {
                   </div>
                 </motion.div>
 
-                {/* Stats Overview */}
-                <motion.div
-                  variants={containerVariants}
-                  className="grid grid-cols-1 md:grid-cols-4 gap-6"
-                >
-                  {[
-                    { label: "Total Programs", value: events.length, icon: Building2, color: "text-blue-600" },
-                    { label: "Active Volunteers", value: events.reduce((sum, event) => sum + event.volunteerCount, 0), icon: Users, color: "text-green-600" },
-                    { label: "Participation Rate", value: "68%", icon: TrendingUp, color: "text-purple-600" },
-                    { label: "Total Hours", value: "1,240", icon: Calendar, color: "text-orange-600" },
-                  ].map((stat, index) => (
-                    <motion.div key={stat.label} variants={itemVariants}>
-                      <Card className="border-border/50 bg-card/50 backdrop-blur-sm hover:shadow-md transition-all duration-300">
-                        <CardContent className="pt-6">
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <p className="text-sm text-muted-foreground">{stat.label}</p>
-                              <p className="text-2xl font-bold text-foreground mt-1">{stat.value}</p>
-                            </div>
-                            <div className={`p-3 rounded-xl bg-accent/10 ${stat.color}`}>
-                              <stat.icon className="w-6 h-6" />
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </motion.div>
-                  ))}
-                </motion.div>
+               
 
                 {/* Filters */}
                 <motion.div variants={itemVariants}>
