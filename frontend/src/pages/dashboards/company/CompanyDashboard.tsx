@@ -101,7 +101,10 @@ const CompanyDashboard = () => {
                 <CardTitle>Active CSR Programs</CardTitle>
                 <CardDescription>Your ongoing initiatives</CardDescription>
               </div>
-              <Button className="bg-accent hover:bg-accent/90" onClick={() => navigate("/dashboard/company/create-program")}>
+              <Button 
+                className="bg-accent hover:bg-accent/90" 
+                onClick={() => navigate("/dashboard/company/create-program")}
+              >
                 <Plus className="w-4 h-4 mr-2" />
                 Create Program
               </Button>
@@ -129,7 +132,13 @@ const CompanyDashboard = () => {
                     <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">
                       {program.status}
                     </span>
-                    <Button variant="outline" size="sm">Manage</Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => navigate("/dashboard/company/programs")}
+                    >
+                      Manage
+                    </Button>
                   </div>
                 </div>
               ))}
@@ -139,14 +148,20 @@ const CompanyDashboard = () => {
 
         {/* Quick Actions */}
         <div className="grid md:grid-cols-3 gap-6">
-          <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => navigate("/dashboard/company/employees")}>
+          <Card 
+            className="cursor-pointer hover:shadow-lg transition-shadow" 
+            onClick={() => navigate("/dashboard/company/employees")}
+          >
             <CardHeader>
               <Users className="w-12 h-12 text-accent mb-2" />
               <CardTitle>Employee Engagement</CardTitle>
               <CardDescription>Track volunteer participation</CardDescription>
             </CardHeader>
           </Card>
-          <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => navigate("/dashboard/company/sponsorships")}>
+          <Card 
+            className="cursor-pointer hover:shadow-lg transition-shadow" 
+            onClick={() => navigate("/dashboard/company/sponsorships")}
+          >
             <CardHeader>
               <DollarSign className="w-12 h-12 text-accent mb-2" />
               <CardTitle>Sponsorship Management</CardTitle>

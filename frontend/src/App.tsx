@@ -21,7 +21,6 @@ import Impact from "./pages/dashboards/volunteer/Impact";
 import Communities from "./pages/dashboards/volunteer/Communities";
 import Profile from "./pages/dashboards/volunteer/Profile";
 
-
 // Donor Dashboard
 import DonorDashboard from "./pages/dashboards/donor/DonorDashboard";
 import BrowseCauses from "./pages/dashboards/donor/BrowseCauses";
@@ -33,6 +32,8 @@ import NGODashboard from "./pages/dashboards/ngo/NGODashboard";
 
 // Company Dashboard
 import CompanyDashboard from "./pages/dashboards/company/CompanyDashboard";
+import CreateESGProgram from "./pages/dashboards/company/CreateESGProgram"; // Add this import
+import ManageEvents from "./pages/dashboards/company/ManageEvent";
 
 const queryClient = new QueryClient();
 
@@ -72,7 +73,9 @@ const App = () => (
             
             {/* Company Dashboard */}
             <Route path="/dashboard/company" element={<CompanyDashboard />} />
-            
+            <Route path="/dashboard/company/create-program" element={<CreateESGProgram />} /> {/* Fixed this line */}
+             <Route path="/dashboard/company/programs" element={<ManageEvents />} /> {/* Fixed this line */}
+
             {/* 404 */}
             <Route path="*" element={<NotFound />} />
           </Routes>
