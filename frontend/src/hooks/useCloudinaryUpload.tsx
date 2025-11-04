@@ -11,7 +11,7 @@ export const useCloudinaryUpload = () => {
 
     try {
       // ✅ Use Vite environment variables
-      const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+      const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME; 
       const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 
       if (!cloudName || !uploadPreset)
