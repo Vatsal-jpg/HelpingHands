@@ -108,13 +108,40 @@ const CreateNGOCampaign = () => {
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Handle form submission here
-    console.log("Form submitted:", formData);
-    // Navigate back to dashboard after successful submission
-    navigate("/dashboard/ngo");
-  };
+  const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+
+  try {
+    const token = localStorage.getItem("token"); // wherever you store JWT after login
+
+const response = await fetch("http://localhost:5001/api/events/create", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "Authorization": `Bearer ${token}`, // important
+  },
+  body: JSON.stringify({
+    ...formData,
+    organizer: "YOUR_NGO_ID_HERE",
+    organizerModel: "NGO",
+  }),
+});
+
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.error("Error creating campaign:", errorData);
+      return;
+    }
+
+    const data = await response.json();
+    console.log("Campaign created:", data);
+    navigate("/dashboard/ngo"); // navigate back to NGO dashboard
+  } catch (error) {
+    console.error("Network error:", error);
+  }
+};
+
 
   const containerVariants = {
     hidden: { opacity: 0 },

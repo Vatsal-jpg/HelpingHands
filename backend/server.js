@@ -10,6 +10,8 @@ import donorRoutes from "./routes/donorRoutes.js";
 import ngoRoutes from "./routes/ngoRoutes.js";
 import companyRoutes from "./routes/companyRoutes.js";
 import sportspersonRoutes from "./routes/sportspersonRoutes.js";
+import eventRoutes from "./routes/eventRoutes.js";
+
 
 dotenv.config();
 
@@ -60,7 +62,7 @@ app.use("/api/donors", donorRoutes);
 app.use("/api/ngos", ngoRoutes);
 app.use("/api/companies", companyRoutes);
 app.use("/api/sportspersons", sportspersonRoutes);
-
+app.use("/api/events", eventRoutes);
 // ---- Health Check ----
 app.get("/health", (req, res) => {
   logger.info("Health check requested");
