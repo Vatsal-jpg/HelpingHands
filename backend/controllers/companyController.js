@@ -15,6 +15,34 @@ const logger = winston.createLogger({
   transports: [new winston.transports.Console()],
 });
 
+// ---- Predefined Options ----
+const eventTypes = [
+  "Food Distribution",
+  "Educational Workshops",
+  "Healthcare Camps",
+  "Environmental Conservation",
+  "Community Building",
+  "Disaster Relief",
+  "Animal Welfare",
+  "Arts & Culture",
+  "Sports & Recreation",
+  "Technology & Innovation",
+];
+
+const companySizes = ["1-10", "11-50", "51-200", "201-500", "501+"];
+const industries = [
+  "Technology",
+  "Finance",
+  "Healthcare",
+  "Education",
+  "Manufacturing",
+  "Retail",
+  "Non-Profit",
+  "Hospitality",
+  "Consulting",
+  "Other",
+];
+
 // ---- Helper: JWT Generator ----
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "1d" });
@@ -124,11 +152,101 @@ export const getCompanyProfile = async (req, res) => {
         companySize: company.companySize,
         industry: company.industry,
         experience: company.experience,
-        onboardingCompleted: company.onboardingCompleted,
       },
     });
   } catch (error) {
     logger.error(`Company profile error: ${error.message}`);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @route PUT /api/companies/update-profile
+export const updateCompanyProfile = async (req, res) => {
+  try {
+    const companyId = req.company._id;
+    const {
+      name,
+      phone,
+      profileImage,
+      location,
+      bio,
+      interests,
+      companySize,
+      industry,
+      experience,
+    } = req.body;
+
+    logger.info(`Company profile update attempt for ID: ${companyId}`);
+
+    // Validate interests
+    if (interests && (!Array.isArray(interests) || interests.some((interest) => !eventTypes.includes(interest)))) {
+      logger.warn("Company profile update failed — invalid interests");
+      return res.status(400).json({
+        success: false,
+        message: "Invalid interests provided",
+      });
+    }
+
+    // Validate companySize
+    if (companySize && !companySizes.includes(companySize)) {
+      logger.warn("Company profile update failed — invalid company size");
+      return res.status(400).json({
+        success: false,
+        message: "Invalid company size provided",
+      });
+    }
+
+    // Validate industry
+    if (industry && !industries.includes(industry)) {
+      logger.warn("Company profile update failed — invalid industry");
+      return res.status(400).json({
+        success: false,
+        message: "Invalid industry provided",
+      });
+    }
+
+    const updatedCompany = await Company.findByIdAndUpdate(
+      companyId,
+      {
+        ...(name && { name }),
+        ...(phone && { phone }),
+        ...(profileImage && { profileImage }),
+        ...(location && { location }),
+        ...(bio && { bio }),
+        ...(interests && { interests }),
+        ...(companySize && { companySize }),
+        ...(industry && { industry }),
+        ...(experience && { experience }),
+      },
+      { new: true, runValidators: true }
+    ).select("-password");
+
+    if (!updatedCompany) {
+      logger.error("Company not found during profile update");
+      return res.status(404).json({ success: false, message: "Company not found" });
+    }
+
+    logger.info(`Company profile updated for: ${updatedCompany.email}`);
+
+    res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+      company: {
+        _id: updatedCompany._id,
+        name: updatedCompany.name,
+        email: updatedCompany.email,
+        phone: updatedCompany.phone,
+        profileImage: updatedCompany.profileImage,
+        location: updatedCompany.location,
+        bio: updatedCompany.bio,
+        interests: updatedCompany.interests,
+        companySize: updatedCompany.companySize,
+        industry: updatedCompany.industry,
+        experience: updatedCompany.experience,
+      },
+    });
+  } catch (error) {
+    logger.error(`Company profile update error: ${error.message}`);
     res.status(500).json({ success: false, message: error.message });
   }
 };
@@ -163,6 +281,33 @@ export const completeCompanyOnboarding = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "At least one interest is required",
+      });
+    }
+
+    // Validate interests
+    if (interests.some((interest) => !eventTypes.includes(interest))) {
+      logger.warn("Company onboarding failed — invalid interests");
+      return res.status(400).json({
+        success: false,
+        message: "Invalid interests provided",
+      });
+    }
+
+    // Validate companySize
+    if (companySize && !companySizes.includes(companySize)) {
+      logger.warn("Company onboarding failed — invalid company size");
+      return res.status(400).json({
+        success: false,
+        message: "Invalid company size provided",
+      });
+    }
+
+    // Validate industry
+    if (industry && !industries.includes(industry)) {
+      logger.warn("Company onboarding failed — invalid industry");
+      return res.status(400).json({
+        success: false,
+        message: "Invalid industry provided",
       });
     }
 

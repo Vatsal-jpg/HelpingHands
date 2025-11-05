@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Award, Users, TrendingUp, MapPin, Clock, Search, Filter, Download, QrCode, X, ChevronDown, ChevronUp } from "lucide-react";
+import { Calendar, Award, Users, TrendingUp, MapPin, Clock, Search, Filter, Download, QrCode, X, ChevronDown, ChevronUp, User } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { useState } from "react";
@@ -29,6 +29,8 @@ const BrowseEvents = () => {
     { name: "My Events", path: "/dashboard/volunteer/my-events", icon: <Calendar className="w-5 h-5" /> },
     { name: "Impact & Badges", path: "/dashboard/volunteer/impact", icon: <Award className="w-5 h-5" /> },
     { name: "Communities", path: "/dashboard/volunteer/communities", icon: <Users className="w-5 h-5" /> },
+        { name: "Profile", path: "/dashboard/volunteer/profile", icon: <User className="w-5 h-5" /> },
+
   ];
 
   const events = [
@@ -233,7 +235,7 @@ const BrowseEvents = () => {
   const calculateDaysLeft = (deadline) => {
     const deadlineDate = new Date(deadline);
     const today = new Date();
-    const diffTime = deadlineDate - today;
+    const diffTime = deadlineDate.getTime() - today.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     return diffDays > 0 ? diffDays : 0;
   };

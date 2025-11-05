@@ -4,7 +4,8 @@ import {
     registerCompany, 
     loginCompany, 
     getCompanyProfile,
-    completeCompanyOnboarding 
+    completeCompanyOnboarding, 
+    updateCompanyProfile
 } from "../controllers/companyController.js";
 import { authenticate } from "../middleware/auth.js";
 
@@ -19,5 +20,7 @@ router.get("/profile-company", authenticate, getCompanyProfile);
 
 // Onboarding route (Protected)
 router.post("/onboarding", authenticate, completeCompanyOnboarding);
+
+router.put("/update-profile", authenticate, updateCompanyProfile);
 
 export default router;

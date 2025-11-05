@@ -1,6 +1,6 @@
 import DashboardSidebar from "@/components/DashboardSidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Calendar, Award, Users, TrendingUp, Trophy, Star, Medal } from "lucide-react";
+import { Calendar, Award, Users, TrendingUp, Trophy, Star, Medal, User } from "lucide-react";
 import { motion } from "framer-motion";
 
 const Impact = () => {
@@ -10,6 +10,8 @@ const Impact = () => {
     { name: "My Events", path: "/dashboard/volunteer/my-events", icon: <Calendar className="w-5 h-5" /> },
     { name: "Impact & Badges", path: "/dashboard/volunteer/impact", icon: <Award className="w-5 h-5" /> },
     { name: "Communities", path: "/dashboard/volunteer/communities", icon: <Users className="w-5 h-5" /> },
+        { name: "Profile", path: "/dashboard/volunteer/profile", icon: <User className="w-5 h-5" /> },
+
   ];
 
   const badges = [

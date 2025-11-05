@@ -17,6 +17,20 @@ const logger = winston.createLogger({
   transports: [new winston.transports.Console()],
 });
 
+// ---- Predefined Options ----
+const eventTypes = [
+  "Food Distribution",
+  "Educational Workshops",
+  "Healthcare Camps",
+  "Environmental Conservation",
+  "Community Building",
+  "Disaster Relief",
+  "Animal Welfare",
+  "Arts & Culture",
+  "Sports & Recreation",
+  "Technology & Innovation",
+];
+
 // ---- Helper: JWT Generator ----
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "1d" });
@@ -141,11 +155,69 @@ export const getDonorProfile = async (req, res) => {
         bio: donor.bio,
         interests: donor.interests,
         experience: donor.experience,
-        onboardingCompleted: donor.onboardingCompleted,
       },
     });
   } catch (error) {
     logger.error(`Donor profile fetch error: ${error.message}`);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @route PUT /api/donors/update-profile
+export const updateDonorProfile = async (req, res) => {
+  try {
+    const donorId = req.donor._id;
+    const { name, phone, profileImage, location, bio, interests, experience } = req.body;
+
+    logger.info(`Donor profile update attempt for ID: ${donorId}`);
+
+    // Validate interests
+    if (interests && (!Array.isArray(interests) || interests.some((interest) => !eventTypes.includes(interest)))) {
+      logger.warn("Donor profile update failed — invalid interests");
+      return res.status(400).json({
+        success: false,
+        message: "Invalid interests provided",
+      });
+    }
+
+    const updatedDonor = await Donor.findByIdAndUpdate(
+      donorId,
+      {
+        ...(name && { name }),
+        ...(phone && { phone }),
+        ...(profileImage && { profileImage }),
+        ...(location && { location }),
+        ...(bio && { bio }),
+        ...(interests && { interests }),
+        ...(experience && { experience }),
+      },
+      { new: true, runValidators: true }
+    ).select("-password");
+
+    if (!updatedDonor) {
+      logger.error("Donor not found during profile update");
+      return res.status(404).json({ success: false, message: "Donor not found" });
+    }
+
+    logger.info(`Donor profile updated for: ${updatedDonor.email}`);
+
+    res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+      donor: {
+        _id: updatedDonor._id,
+        name: updatedDonor.name,
+        email: updatedDonor.email,
+        phone: updatedDonor.phone,
+        profileImage: updatedDonor.profileImage,
+        location: updatedDonor.location,
+        bio: updatedDonor.bio,
+        interests: updatedDonor.interests,
+        experience: updatedDonor.experience,
+      },
+    });
+  } catch (error) {
+    logger.error(`Donor profile update error: ${error.message}`);
     res.status(500).json({ success: false, message: error.message });
   }
 };
@@ -155,13 +227,7 @@ export const completeDonorOnboarding = async (req, res) => {
   try {
     const donor = req.volunteer || req.donor; // reusing same middleware
     const donorId = donor._id;
-    const {
-      profileImage,
-      location,
-      bio,
-      interests,
-      experience,
-    } = req.body;
+    const { profileImage, location, bio, interests, experience } = req.body;
 
     logger.info(`Onboarding attempt for donor: ${donor.email}`);
 
@@ -179,6 +245,15 @@ export const completeDonorOnboarding = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "At least one interest is required",
+      });
+    }
+
+    // Validate interests
+    if (interests.some((interest) => !eventTypes.includes(interest))) {
+      logger.warn("Donor onboarding failed — invalid interests");
+      return res.status(400).json({
+        success: false,
+        message: "Invalid interests provided",
       });
     }
 

@@ -19,23 +19,27 @@ import BrowseEvents from "./pages/dashboards/volunteer/BrowseEvents";
 import MyEvents from "./pages/dashboards/volunteer/MyEvents";
 import Impact from "./pages/dashboards/volunteer/Impact";
 import Communities from "./pages/dashboards/volunteer/Communities";
-import Profile from "./pages/dashboards/volunteer/Profile";
+import VolunteerProfile from "./pages/dashboards/volunteer/Profile";
 
 // Donor Dashboard
 import DonorDashboard from "./pages/dashboards/donor/DonorDashboard";
 import BrowseCauses from "./pages/dashboards/donor/BrowseCauses";
 import DonationHistory from "./pages/dashboards/donor/DonationHistory";
 import DonorImpact from "./pages/dashboards/donor/DonorImpact";
+import DonorProfile from "./pages/dashboards/donor/Profile";
 
 // NGO Dashboard
 import NGODashboard from "./pages/dashboards/ngo/NGODashboard";
 import CreateNGOCampaign from "./pages/dashboards/ngo/CreateNGOCampaign"; // Fixed import name
+import NGOProfile from "./pages/dashboards/ngo/Profile";
+
 
 // Company Dashboard
 import CompanyDashboard from "./pages/dashboards/company/CompanyDashboard";
 import CreateESGProgram from "./pages/dashboards/company/CreateESGProgram";
 import ManageEvents from "./pages/dashboards/company/ManageEvent";
 import EmployeeParticipation from "./pages/dashboards/company/EmployeeParticipation";
+import CompanyProfile from "./pages/dashboards/company/Profile";
 
 const queryClient = new QueryClient();
 
@@ -62,23 +66,26 @@ const App = () => (
             <Route path="/dashboard/volunteer/my-events" element={<MyEvents />} />
             <Route path="/dashboard/volunteer/impact" element={<Impact />} />
             <Route path="/dashboard/volunteer/communities" element={<Communities />} />
-            <Route path="/dashboard/volunteer/profile" element={<Profile />} />
+            <Route path="/dashboard/volunteer/profile" element={<VolunteerProfile />} />
             
             {/* Donor Dashboard */}
             <Route path="/dashboard/donor" element={<DonorDashboard />} />
             <Route path="/dashboard/donor/causes" element={<BrowseCauses />} />
             <Route path="/dashboard/donor/history" element={<DonationHistory />} />
             <Route path="/dashboard/donor/impact" element={<DonorImpact />} />
+            <Route path = "/dashboard/donor/profile" element={<DonorProfile />} />
             
             {/* NGO Dashboard */}
             <Route path="/dashboard/ngo" element={<NGODashboard />} />
             <Route path="/dashboard/ngo/create-campaign" element={<CreateNGOCampaign />} /> {/* Fixed component name */}
+            <Route path="/dashboard/ngo/profile" element={<NGOProfile />} />
             
             {/* Company Dashboard */}
             <Route path="/dashboard/company" element={<CompanyDashboard />} />
             <Route path="/dashboard/company/create-program" element={<CreateESGProgram />} />
             <Route path="/dashboard/company/programs" element={<ManageEvents />} />
             <Route path="/dashboard/company/employees" element={<EmployeeParticipation />} />
+            <Route path="/dashboard/company/profile" element={<CompanyProfile />} />
 
             {/* 404 */}
             <Route path="*" element={<NotFound />} />

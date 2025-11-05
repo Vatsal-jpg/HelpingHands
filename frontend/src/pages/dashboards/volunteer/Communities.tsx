@@ -2,7 +2,7 @@ import DashboardSidebar from "@/components/DashboardSidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Calendar, Award, Users, TrendingUp, MessageCircle, ThumbsUp, Share2 } from "lucide-react";
+import { Calendar, Award, Users, TrendingUp, MessageCircle, ThumbsUp, Share2, User } from "lucide-react";
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -16,6 +16,8 @@ const Communities = () => {
     { name: "My Events", path: "/dashboard/volunteer/my-events", icon: <Calendar className="w-5 h-5" /> },
     { name: "Impact & Badges", path: "/dashboard/volunteer/impact", icon: <Award className="w-5 h-5" /> },
     { name: "Communities", path: "/dashboard/volunteer/communities", icon: <Users className="w-5 h-5" /> },
+        { name: "Profile", path: "/dashboard/volunteer/profile", icon: <User className="w-5 h-5" /> },
+
   ];
 
   const posts = [

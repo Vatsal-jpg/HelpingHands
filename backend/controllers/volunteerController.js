@@ -4,7 +4,36 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import winston from "winston";
 
-// ---- Winston Logger ----
+// Predefined options
+const eventTypes = [
+  "Food Distribution",
+  "Educational Workshops",
+  "Healthcare Camps",
+  "Environmental Conservation",
+  "Community Building",
+  "Disaster Relief",
+  "Animal Welfare",
+  "Arts & Culture",
+  "Sports & Recreation",
+  "Technology & Innovation",
+];
+
+const skillOptions = [
+  "Event Management",
+  "Marketing & Outreach",
+  "Fundraising",
+  "Teaching & Training",
+  "Medical Services",
+  "Counseling",
+  "Technical Skills",
+  "Logistics & Planning",
+  "Photography/Videography",
+  "Social Media Management",
+];
+
+const availabilityOptions = ["Weekdays", "Weekends", "Anytime"];
+
+// Winston Logger
 const logger = winston.createLogger({
   level: "info",
   format: winston.format.combine(
@@ -17,7 +46,7 @@ const logger = winston.createLogger({
   transports: [new winston.transports.Console()],
 });
 
-// ---- Helper: JWT Generator ----
+// Helper: JWT Generator
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "1d" });
 };
@@ -184,6 +213,33 @@ export const completeVolunteerOnboarding = async (req, res) => {
       });
     }
 
+    // Validate interests
+    if (interests.some((interest) => !eventTypes.includes(interest))) {
+      logger.warn("Onboarding failed — invalid interests");
+      return res.status(400).json({
+        success: false,
+        message: "Invalid interests provided",
+      });
+    }
+
+    // Validate skills
+    if (skills && skills.some((skill) => !skillOptions.includes(skill))) {
+      logger.warn("Onboarding failed — invalid skills");
+      return res.status(400).json({
+        success: false,
+        message: "Invalid skills provided",
+      });
+    }
+
+    // Validate availability
+    if (availability && !availabilityOptions.includes(availability)) {
+      logger.warn("Onboarding failed — invalid availability");
+      return res.status(400).json({
+        success: false,
+        message: "Invalid availability provided",
+      });
+    }
+
     // Update volunteer with onboarding data
     const updatedVolunteer = await Volunteer.findByIdAndUpdate(
       volunteerId,
@@ -222,5 +278,71 @@ export const completeVolunteerOnboarding = async (req, res) => {
       message: "Failed to complete onboarding",
       error: error.message,
     });
+  }
+};
+
+// @route PUT /api/volunteers/update-profile
+export const updateVolunteerProfile = async (req, res) => {
+  try {
+    const volunteerId = req.volunteer._id;
+    const { name, bio, location, phone, profileImage, interests, availability, skills, experience } = req.body;
+
+    // Validate interests
+    if (interests && (!Array.isArray(interests) || interests.some((interest) => !eventTypes.includes(interest)))) {
+      logger.warn("Profile update failed — invalid interests");
+      return res.status(400).json({
+        success: false,
+        message: "Invalid interests provided",
+      });
+    }
+
+    // Validate skills
+    if (skills && (!Array.isArray(skills) || skills.some((skill) => !skillOptions.includes(skill)))) {
+      logger.warn("Profile update failed — invalid skills");
+      return res.status(400).json({
+        success: false,
+        message: "Invalid skills provided",
+      });
+    }
+
+    // Validate availability
+    if (availability && !availabilityOptions.includes(availability)) {
+      logger.warn("Profile update failed — invalid availability");
+      return res.status(400).json({
+        success: false,
+        message: "Invalid availability provided",
+      });
+    }
+
+    const updatedVolunteer = await Volunteer.findByIdAndUpdate(
+      volunteerId,
+      {
+        ...(name && { name }),
+        ...(bio && { bio }),
+        ...(location && { location }),
+        ...(phone && { phone }),
+        ...(profileImage && { profileImage }),
+        ...(interests && { interests }),
+        ...(availability && { availability }),
+        ...(skills && { skills }),
+        ...(experience && { experience }),
+      },
+      { new: true, runValidators: true }
+    ).select("-password");
+
+    if (!updatedVolunteer) {
+      return res.status(404).json({ success: false, message: "Volunteer not found" });
+    }
+
+    logger.info(`Profile updated for: ${updatedVolunteer.email}`);
+
+    res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+      volunteer: updatedVolunteer,
+    });
+  } catch (error) {
+    logger.error(`Profile update error: ${error.message}`);
+    res.status(500).json({ success: false, message: error.message });
   }
 };

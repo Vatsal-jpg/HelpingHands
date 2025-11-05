@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, ArrowLeft, Upload, MapPin, Users, Target, Image as ImageIcon, Building2, DollarSign, TrendingUp, Plus } from "lucide-react";
+import { CalendarIcon, ArrowLeft, Upload, MapPin, Users, User, Target, Image as ImageIcon, Building2, DollarSign, TrendingUp, Plus } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import DashboardSidebar from "@/components/DashboardSidebar"; // Add this import
@@ -22,6 +22,8 @@ const CreateESGProgram = () => {
     { name: "Create ESG Program", path: "/dashboard/company/create-program", icon: <Plus className="w-5 h-5" /> },
     { name: "Manage Programs", path: "/dashboard/company/programs", icon: <Building2 className="w-5 h-5" /> },
     { name: "Employee Participation", path: "/dashboard/company/employees", icon: <Users className="w-5 h-5" /> },
+      { name: "Profile", path: "/dashboard/company/profile", icon: <User className="w-5 h-5" /> },
+
   ];
 
   const [formData, setFormData] = useState({

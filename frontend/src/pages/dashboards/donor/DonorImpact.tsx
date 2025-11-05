@@ -1,6 +1,6 @@
 import DashboardSidebar from "@/components/DashboardSidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Heart, TrendingUp, Award, DollarSign, Trophy, Users } from "lucide-react";
+import { Heart, TrendingUp, Award, DollarSign, Trophy, Users, User } from "lucide-react";
 import { motion } from "framer-motion";
 
 const DonorImpact = () => {
@@ -9,6 +9,8 @@ const DonorImpact = () => {
     { name: "Browse Causes", path: "/dashboard/donor/causes", icon: <Heart className="w-5 h-5" /> },
     { name: "Donation History", path: "/dashboard/donor/history", icon: <DollarSign className="w-5 h-5" /> },
     { name: "Impact & Leaderboard", path: "/dashboard/donor/impact", icon: <Award className="w-5 h-5" /> },
+        { name: "Profile", path: "/dashboard/donor/profile", icon: <User className="w-5 h-5" /> },
+
   ];
 
   const impactMetrics = [

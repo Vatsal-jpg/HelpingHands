@@ -4,7 +4,8 @@ import {
     registerNGO, 
     loginNGO, 
     getNGOProfile,
-    completeNGOOnboarding 
+    completeNGOOnboarding, 
+    updateNGOProfile
 } from "../controllers/ngoController.js";
 import { authenticate } from "../middleware/auth.js";
 
@@ -19,5 +20,7 @@ router.get("/profile-ngo", authenticate, getNGOProfile);
 
 // Onboarding route (Protected)
 router.post("/onboarding", authenticate, completeNGOOnboarding);
+
+router.put("/update-profile", authenticate, updateNGOProfile);
 
 export default router;

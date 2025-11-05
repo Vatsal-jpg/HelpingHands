@@ -4,9 +4,11 @@ import {
     registerVolunteer, 
     loginVolunteer, 
     completeVolunteerOnboarding,
-    getVolunteerProfile 
+    getVolunteerProfile,
+    updateVolunteerProfile
 } from '../controllers/volunteerController.js';
 import { authenticate } from '../middleware/auth.js';
+
 
 const router = express.Router();
 
@@ -19,5 +21,7 @@ router.get('/profile-volunteer', authenticate, getVolunteerProfile);
 
 // Onboarding route (Protected)
 router.post('/onboarding', authenticate, completeVolunteerOnboarding);
+
+router.put("/update-profile", authenticate, updateVolunteerProfile);
 
 export default router;

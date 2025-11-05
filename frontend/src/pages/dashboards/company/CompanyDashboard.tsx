@@ -1,7 +1,7 @@
 import DashboardSidebar from "@/components/DashboardSidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Building2, Users, TrendingUp, Plus, LogOut, Award } from "lucide-react";
+import { Building2, Users, TrendingUp, Plus, LogOut, Award , User} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 
@@ -13,6 +13,8 @@ const CompanyDashboard = () => {
     { name: "Create ESG Program", path: "/dashboard/company/create-program", icon: <Plus className="w-5 h-5" /> },
     { name: "Manage Programs", path: "/dashboard/company/programs", icon: <Building2 className="w-5 h-5" /> },
     { name: "Employee Participation", path: "/dashboard/company/employees", icon: <Users className="w-5 h-5" /> },
+      { name: "Profile", path: "/dashboard/company/profile", icon: <User className="w-5 h-5" /> },
+
   ];
 
   const stats = [

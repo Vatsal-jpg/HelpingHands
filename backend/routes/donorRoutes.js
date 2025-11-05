@@ -4,7 +4,8 @@ import {
     registerDonor, 
     loginDonor, 
     getDonorProfile,
-    completeDonorOnboarding 
+    completeDonorOnboarding,
+    updateDonorProfile
 } from "../controllers/donorController.js";
 import { authenticate } from "../middleware/auth.js";
 
@@ -19,5 +20,6 @@ router.get("/profile-donor", authenticate, getDonorProfile);
 
 // Onboarding route (Protected)
 router.post("/onboarding", authenticate, completeDonorOnboarding);
+router.put("/update-profile", authenticate, updateDonorProfile);
 
 export default router;

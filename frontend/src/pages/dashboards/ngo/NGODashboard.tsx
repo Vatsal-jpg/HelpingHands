@@ -1,7 +1,7 @@
 import DashboardSidebar from "@/components/DashboardSidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, Users, DollarSign, TrendingUp, Plus, LogOut } from "lucide-react";
+import { Calendar, Users, DollarSign, TrendingUp, Plus, LogOut, Building2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 
@@ -14,6 +14,8 @@ const NGODashboard = () => {
     { name: "Manage Campaigns", path: "/dashboard/ngo/campaigns", icon: <Calendar className="w-5 h-5" /> },
     { name: "Volunteers", path: "/dashboard/ngo/volunteers", icon: <Users className="w-5 h-5" /> },
     { name: "Funds Report", path: "/dashboard/ngo/funds", icon: <DollarSign className="w-5 h-5" /> },
+    { name: "Organization Profile", path: "/dashboard/ngo/profile", icon: <Building2 className="w-5 h-5" /> },
+
   ];
 
   const stats = [

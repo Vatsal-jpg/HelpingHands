@@ -17,6 +17,33 @@ const logger = winston.createLogger({
   transports: [new winston.transports.Console()],
 });
 
+// ---- Predefined Options ----
+const eventTypes = [
+  "Food Distribution",
+  "Educational Workshops",
+  "Healthcare Camps",
+  "Environmental Conservation",
+  "Community Building",
+  "Disaster Relief",
+  "Animal Welfare",
+  "Arts & Culture",
+  "Sports & Recreation",
+  "Technology & Innovation",
+];
+
+const skillOptions = [
+  "Event Management",
+  "Marketing & Outreach",
+  "Fundraising",
+  "Teaching & Training",
+  "Medical Services",
+  "Counseling",
+  "Technical Skills",
+  "Logistics & Planning",
+  "Photography/Videography",
+  "Social Media Management",
+];
+
 // ---- Helper: JWT Generator ----
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "1d" });
@@ -147,11 +174,95 @@ export const getNGOProfile = async (req, res) => {
         organizationType: ngo.organizationType,
         skills: ngo.skills,
         experience: ngo.experience,
-        onboardingCompleted: ngo.onboardingCompleted,
       },
     });
   } catch (error) {
     logger.error(`NGO profile fetch error: ${error.message}`);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @route PUT /api/ngos/update-profile
+export const updateNGOProfile = async (req, res) => {
+  try {
+    const ngoId = req.ngo._id;
+    const {
+      name,
+      phone,
+      profileImage,
+      location,
+      bio,
+      interests,
+      organizationName,
+      organizationType,
+      skills,
+      experience,
+    } = req.body;
+
+    logger.info(`NGO profile update attempt for ID: ${ngoId}`);
+
+    // Validate interests
+    if (interests && (!Array.isArray(interests) || interests.some((interest) => !eventTypes.includes(interest)))) {
+      logger.warn("NGO profile update failed — invalid interests");
+      return res.status(400).json({
+        success: false,
+        message: "Invalid interests provided",
+      });
+    }
+
+    // Validate skills
+    if (skills && (!Array.isArray(skills) || skills.some((skill) => !skillOptions.includes(skill)))) {
+      logger.warn("NGO profile update failed — invalid skills");
+      return res.status(400).json({
+        success: false,
+        message: "Invalid skills provided",
+      });
+    }
+
+    const updatedNGO = await NGO.findByIdAndUpdate(
+      ngoId,
+      {
+        ...(name && { name }),
+        ...(phone && { phone }),
+        ...(profileImage && { profileImage }),
+        ...(location && { location }),
+        ...(bio && { bio }),
+        ...(interests && { interests }),
+        ...(organizationName && { organizationName }),
+        ...(organizationType && { organizationType }),
+        ...(skills && { skills }),
+        ...(experience && { experience }),
+      },
+      { new: true, runValidators: true }
+    ).select("-password");
+
+    if (!updatedNGO) {
+      logger.error("NGO not found during profile update");
+      return res.status(404).json({ success: false, message: "NGO not found" });
+    }
+
+    logger.info(`NGO profile updated for: ${updatedNGO.email}`);
+
+    res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+      ngo: {
+        _id: updatedNGO._id,
+        name: updatedNGO.name,
+        email: updatedNGO.email,
+        phone: updatedNGO.phone,
+        profileImage: updatedNGO.profileImage,
+        location: updatedNGO.location,
+        bio: updatedNGO.bio,
+        interests: updatedNGO.interests,
+        organizationName: updatedNGO.organizationName,
+        organizationType: updatedNGO.organizationType,
+        skills: updatedNGO.skills,
+        experience: updatedNGO.experience,
+      },
+    });
+  } catch (error) {
+    logger.error(`NGO profile update error: ${error.message}`);
     res.status(500).json({ success: false, message: error.message });
   }
 };
@@ -187,6 +298,24 @@ export const completeNGOOnboarding = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "At least one interest is required",
+      });
+    }
+
+    // Validate interests
+    if (interests.some((interest) => !eventTypes.includes(interest))) {
+      logger.warn("NGO onboarding failed — invalid interests");
+      return res.status(400).json({
+        success: false,
+        message: "Invalid interests provided",
+      });
+    }
+
+    // Validate skills
+    if (skills && skills.some((skill) => !skillOptions.includes(skill))) {
+      logger.warn("NGO onboarding failed — invalid skills");
+      return res.status(400).json({
+        success: false,
+        message: "Invalid skills provided",
       });
     }
 
