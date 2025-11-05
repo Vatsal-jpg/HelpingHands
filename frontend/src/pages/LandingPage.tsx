@@ -29,27 +29,13 @@ import Footer from "@/components/Footer";
 import communityImg from "@/assets/community.jpg";
 import volunteerImg from "@/assets/volunteer.jpg";
 import donateImg from "@/assets/donate.jpg";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-
-// WhatWeDoSection Component with Vertical Scroll Animation
-const WhatWeDoSection = () => {
+// GSAP What We Do Section - FIXED VERSION
+const GSAPWhatWeDoSection = () => {
   const sectionRef = useRef(null);
-  const containerRef = useRef(null);
-  const isInView = useInView(sectionRef, {
-    amount: 0.3,
-    once: false
-  });
-  
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end end"]
-  });
-
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001
-  });
+  const servicesRef = useRef([]);
 
   const services = [
     {
@@ -84,204 +70,226 @@ const WhatWeDoSection = () => {
     }
   ];
 
+  useEffect(() => {
+    if (!sectionRef.current) return;
+
+    // Register ScrollTrigger
+    if (typeof window !== "undefined") {
+      gsap.registerPlugin(ScrollTrigger);
+    }
+
+    const ctx = gsap.context(() => {
+      // Make sure content is visible immediately
+      gsap.set(".service-card, .section-header h2, .section-header p", {
+        opacity: 1,
+        y: 0
+      });
+
+      // Section header animation
+      gsap.from(".section-header h2", {
+        y: 100,
+        opacity: 0,
+        duration: 1.2,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".section-header",
+          start: "top 80%",
+          end: "bottom 20%",
+          toggleActions: "play none none reverse"
+        }
+      });
+
+      gsap.from(".section-header p", {
+        y: 50,
+        opacity: 0,
+        duration: 1,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: ".section-header",
+          start: "top 80%",
+          end: "bottom 20%",
+          toggleActions: "play none none reverse"
+        }
+      });
+
+      // Service cards animation
+      servicesRef.current.forEach((serviceEl, index) => {
+        if (!serviceEl) return;
+
+        // Make card visible immediately
+        gsap.set(serviceEl, { opacity: 1, y: 0 });
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: serviceEl,
+            start: "top 85%",
+            end: "bottom 20%",
+            toggleActions: "play none none reverse"
+          }
+        });
+
+        tl.from(serviceEl, {
+          y: 100,
+          opacity: 0,
+          duration: 1,
+          ease: "power3.out"
+        })
+        .from(serviceEl.querySelector('.service-title'), {
+          y: 50,
+          opacity: 0,
+          duration: 0.8,
+          ease: "power2.out"
+        }, "-=0.5")
+        .from(serviceEl.querySelector('.service-description'), {
+          y: 30,
+          opacity: 0,
+          duration: 0.6,
+          ease: "power2.out"
+        }, "-=0.3")
+        .from(serviceEl.querySelectorAll('.feature-tag'), {
+          scale: 0,
+          opacity: 0,
+          duration: 0.4,
+          stagger: 0.1,
+          ease: "back.out(1.7)"
+        }, "-=0.2");
+
+        // Hover animations
+        serviceEl.addEventListener('mouseenter', () => {
+          gsap.to(serviceEl, {
+            y: -10,
+            duration: 0.3,
+            ease: "power2.out"
+          });
+          gsap.to(serviceEl.querySelector('.service-icon'), {
+            rotation: 360,
+            scale: 1.2,
+            duration: 0.6,
+            ease: "back.out(1.7)"
+          });
+        });
+
+        serviceEl.addEventListener('mouseleave', () => {
+          gsap.to(serviceEl, {
+            y: 0,
+            duration: 0.3,
+            ease: "power2.out"
+          });
+          gsap.to(serviceEl.querySelector('.service-icon'), {
+            rotation: 0,
+            scale: 1,
+            duration: 0.4,
+            ease: "power2.out"
+          });
+        });
+      });
+
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  const addToRefs = (el) => {
+    if (el && !servicesRef.current.includes(el)) {
+      servicesRef.current.push(el);
+    }
+  };
+
+  const getServiceIcon = (index) => {
+    const icons = ["👥", "💰", "🏢", "📊", "🌐", "🏅"];
+    return icons[index] || "✨";
+  };
+
   return (
     <section 
-      id="what-we-do-animated" 
       ref={sectionRef}
-      className="relative min-h-screen bg-white py-20 overflow-hidden"
+      id="what-we-do" 
+      className="relative py-20 bg-gradient-to-br from-gray-50 to-white overflow-hidden"
     >
-      {/* Fixed Background - White background */}
-      <div className="absolute inset-0 bg-white z-0" />
-      
-      {/* Focus Zone Indicator - Only shows when section is in view */}
-      <AnimatedFocusZone isVisible={isInView} />
-
-      {/* Animated Content Container */}
-      <div 
-        ref={containerRef}
-        className="relative z-20 pt-80 pb-80"
-      >
-        <motion.div
-          style={{ y: useTransform(smoothProgress, [0, 1], [0, -1200]) }}
-          className="space-y-64"
-        >
-          {services.map((service, index) => (
-            <ScrollTextItem
-              key={service.title}
-              title={service.title}
-              description={service.description}
-              features={service.features}
-              index={index}
-              totalItems={services.length}
-            />
-          ))}
-        </motion.div>
+      {/* Animated Background Elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-green-200/20 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute top-3/4 right-1/4 w-96 h-96 bg-blue-200/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
+        <div className="absolute bottom-1/4 left-1/2 w-80 h-80 bg-purple-200/20 rounded-full blur-3xl animate-pulse delay-500"></div>
       </div>
-    </section>
-  );
-};
 
-// Animated Focus Zone Component
-const AnimatedFocusZone = ({ isVisible }) => {
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: isVisible ? 1 : 0 }}
-      transition={{ duration: 0.5 }}
-      className="fixed top-1/2 left-0 right-0 h-2/3 border-t-2 border-b-2 border-green-500/30 z-10 pointer-events-none transform -translate-y-1/2"
-      style={{ display: isVisible ? 'block' : 'none' }}
-    >
-      <motion.div
-        animate={{ opacity: [0.3, 0.7, 0.3] }}
-        transition={{ duration: 2, repeat: Infinity }}
-        className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-green-500/50 text-sm font-mono"
-      >
-        FOCUS ZONE
-      </motion.div>
-    </motion.div>
-  );
-};
-
-// Individual Scroll Text Item Component
-const ScrollTextItem = ({ title, description, features, index, totalItems }) => {
-  const itemRef = useRef(null);
-  
-  const { scrollYProgress } = useScroll({
-    target: itemRef,
-    offset: ["start 0.7", "end 0.3"] // Fixed: triggers when entering/leaving focus zone
-  });
-
-  // Animation values based on scroll position - BLACK & GREEN
-  // Wider range for better timing across screen sizes
-  const scale = useTransform(scrollYProgress, [0.1, 0.5, 0.9], [0.8, 1.15, 0.8]);
-  const opacity = useTransform(scrollYProgress, [0.1, 0.5, 0.9], [0.3, 1, 0.3]);
-  const color = useTransform(
-    scrollYProgress,
-    [0.1, 0.5, 0.9],
-    ["#000000", "#22c55e", "#000000"] // Black -> Green -> Black
-  );
-  const blur = useTransform(scrollYProgress, [0.1, 0.5, 0.9], ["blur(8px)", "blur(0px)", "blur(8px)"]);
-  const glow = useTransform(
-    scrollYProgress,
-    [0.1, 0.5, 0.9],
-    [
-      "0 0 0px rgba(34, 197, 94, 0)",
-      "0 0 25px rgba(34, 197, 94, 0.8)",
-      "0 0 0px rgba(34, 197, 94, 0)"
-    ]
-  );
-
-  // Adjusted timing for description and features
-  const descOpacity = useTransform(scrollYProgress, [0.2, 0.5, 0.8], [0, 1, 0]);
-  const descScale = useTransform(scrollYProgress, [0.2, 0.5, 0.8], [0.9, 1, 0.9]);
-  
-  const featuresOpacity = useTransform(scrollYProgress, [0.25, 0.5, 0.75], [0, 1, 0]);
-  const featuresScale = useTransform(scrollYProgress, [0.25, 0.5, 0.75], [0.8, 1, 0.8]);
-
-  return (
-    <motion.div
-      ref={itemRef}
-      className="flex flex-col items-center justify-center min-h-[70vh] text-center px-4"
-      style={{
-        filter: blur,
-      }}
-    >
-      {/* Main Title */}
-      <motion.h3
-        className="text-5xl md:text-7xl lg:text-8xl font-black mb-12 tracking-tight leading-tight"
-        style={{
-          scale,
-          opacity,
-          color,
-          textShadow: glow,
-        }}
-      >
-        {title}
-      </motion.h3>
-
-      {/* Description */}
-      <motion.p
-        className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto mb-10 leading-relaxed"
-        style={{
-          opacity: descOpacity,
-          scale: descScale,
-        }}
-      >
-        {description}
-      </motion.p>
-
-      {/* Features */}
-      <motion.div
-        className="flex flex-wrap justify-center gap-3 max-w-3xl mx-auto"
-        style={{
-          opacity: featuresOpacity,
-          scale: featuresScale,
-        }}
-      >
-        {features.map((feature, featureIndex) => (
-          <motion.span
-            key={feature}
-            className="px-3 py-2 bg-gray-100 rounded-full text-gray-700 text-sm border border-gray-200"
-            style={{
-              scale: useTransform(scrollYProgress, [0.25, 0.5, 0.75], [0.8, 1, 0.8]),
-            }}
-          >
-            {feature}
-          </motion.span>
-        ))}
-      </motion.div>
-
-      {/* Progress Indicator */}
-      <motion.div
-        className="absolute right-8 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm font-mono"
-        style={{
-          opacity: useTransform(scrollYProgress, [0.1, 0.5, 0.9], [0.3, 1, 0.3]),
-        }}
-      >
-        {String(index + 1).padStart(2, '0')}/{String(totalItems).padStart(2, '0')}
-      </motion.div>
-    </motion.div>
-  );
-};
-
-// Enhanced What We Do Section Wrapper
-const WhatWeDoSectionEnhanced = () => {
-  return (
-    <section id="what-we-do" className="relative">
-      {/* Section Header */}
-      <div className="relative z-30 bg-white py-20">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="text-center mb-16 container mx-auto px-4"
-        >
-          <h2 className="text-4xl md:text-5xl font-bold mb-4 text-gray-900">
+      <div className="container mx-auto px-4 relative z-10">
+        {/* Section Header - Make sure it's visible */}
+        <div className="section-header text-center mb-16">
+          <h2 className="text-4xl md:text-5xl font-bold mb-4 text-gray-900 opacity-100">
             What We Do
           </h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto opacity-100">
             Our comprehensive platform connects all stakeholders in the social impact ecosystem
           </p>
-        </motion.div>
-      </div>
+        </div>
 
-      {/* Animated Scroll Section */}
-      <WhatWeDoSection />
+        {/* Services Grid */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
+          {services.map((service, index) => (
+            <div
+              key={service.title}
+              ref={addToRefs}
+              className="service-card bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl border border-gray-100 transition-all duration-300 group cursor-pointer opacity-100"
+            >
+              {/* Service Header */}
+              <div className="flex items-start justify-between mb-4">
+                <div className="service-icon text-4xl mb-4 transition-transform duration-300">
+                  {getServiceIcon(index)}
+                </div>
+                <div className="service-number text-sm font-bold text-gray-400 bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center">
+                  {String(index + 1).padStart(2, '0')}
+                </div>
+              </div>
 
-      {/* Section Footer */}
-      <div className="relative z-30 bg-white py-20">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="text-center container mx-auto px-4"
-        >
-          <p className="text-lg text-gray-500 max-w-2xl mx-auto">
-            Scroll to explore our services and discover how we're transforming social impact
-          </p>
-        </motion.div>
+              {/* Service Content */}
+              <h3 className="service-title text-xl font-bold mb-3 text-gray-900 group-hover:text-green-600 transition-colors duration-300 opacity-100">
+                {service.title}
+              </h3>
+              
+              <p className="service-description text-gray-600 mb-4 leading-relaxed opacity-100">
+                {service.description}
+              </p>
+
+              {/* Features */}
+              <div className="flex flex-wrap gap-2">
+                {service.features.map((feature, featureIndex) => (
+                  <span
+                    key={feature}
+                    className="feature-tag px-3 py-1 bg-green-50 text-green-700 rounded-full text-sm font-medium border border-green-100 opacity-100"
+                  >
+                    {feature}
+                  </span>
+                ))}
+              </div>
+
+              {/* Hover Indicator */}
+              <div className="mt-4 pt-4 border-t border-gray-100">
+                <div className="flex items-center text-green-600 text-sm font-semibold opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  Learn more
+                  <svg className="w-4 h-4 ml-2 transform group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Section Footer */}
+        <div className="text-center mt-16">
+          <div className="bg-white rounded-2xl p-8 shadow-lg border border-gray-100 max-w-2xl mx-auto">
+            <h3 className="text-2xl font-bold mb-4 text-gray-900">
+              Ready to Get Started?
+            </h3>
+            <p className="text-gray-600 mb-6">
+              Join our platform and start making a difference today
+            </p>
+            <button className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors duration-300 transform hover:scale-105 active:scale-95">
+              Explore All Features
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -1346,7 +1354,7 @@ const LandingPage = () => {
                 className="w-full bg-green-600 hover:bg-green-700 text-white h-12 text-base font-semibold"
                 onClick={(e) => {
                   e.stopPropagation();
-                  navigate("/donate?athlete=rajesh-kumar");
+                    navigate("/donate?athlete=rajesh-kumar");
                 }}
               >
                 <Heart className="w-5 h-5 mr-2" />
@@ -1563,8 +1571,9 @@ const LandingPage = () => {
     </motion.div>
   </div>
 </section>
-      {/* ONLY What We Do Section has the special vertical scroll animation with WHITE background */}
-      <WhatWeDoSectionEnhanced />
+
+      {/* GSAP What We Do Section */}
+      <GSAPWhatWeDoSection />
 
       {/* Categories Section - Normal static section */}
       <section className="py-20 bg-gray-50">
@@ -1708,4 +1717,4 @@ const LandingPage = () => {
   );
 };
 
-export default LandingPage;
+export default LandingPage
