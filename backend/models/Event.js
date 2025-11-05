@@ -47,8 +47,14 @@ const eventSchema = new mongoose.Schema({
 
   organizer: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
     required: true,
+    refPath: "organizerModel",
+  },
+
+  organizerModel: {
+    type: String,
+    required: true,
+    enum: ["NGO", "Company"],
   },
 
   esgPillars: [
@@ -76,12 +82,37 @@ const eventSchema = new mongoose.Schema({
   },
 
   expectedImpact: {
-    type: String, 
+    type: String,
   },
 
   images: [
     {
       type: String,
+    },
+  ],
+
+  // 👇 Added registration section
+  registrations: [
+    {
+      user: {
+        type: mongoose.Schema.Types.ObjectId,
+        refPath: "registrations.userModel", // dynamically reference based on model type
+        required: true,
+      },
+      userModel: {
+        type: String,
+        required: true,
+        enum: ["Volunteer", "Donor"], // can adjust based on your models
+      },
+      registeredAt: {
+        type: Date,
+        default: Date.now,
+      },
+      status: {
+        type: String,
+        enum: ["Registered", "Cancelled"],
+        default: "Registered",
+      },
     },
   ],
 
