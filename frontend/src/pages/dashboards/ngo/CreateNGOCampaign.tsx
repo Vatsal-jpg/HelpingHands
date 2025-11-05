@@ -192,7 +192,7 @@ const response = await fetch("http://localhost:5001/api/events/create", {
     <div className="flex min-h-screen bg-gradient-to-br from-blue-50/30 via-white to-green-50/20">
       <DashboardSidebar links={sidebarLinks} role="NGO Partner" />
       
-      <div className="flex-1 p-6 lg:p-8">
+      <div className="flex-100 p-6 lg:p-8">
         <div className="max-w-4xl mx-auto">
           {/* Header with Floating Animation */}
           <motion.div

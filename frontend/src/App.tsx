@@ -40,6 +40,9 @@ import CreateESGProgram from "./pages/dashboards/company/CreateESGProgram";
 import ManageEvents from "./pages/dashboards/company/ManageEvent";
 import EmployeeParticipation from "./pages/dashboards/company/EmployeeParticipation";
 import CompanyProfile from "./pages/dashboards/company/Profile";
+import ManageCampaigns from "./pages/dashboards/ngo/ManageCampaign";
+import VolunteerManagement from "./pages/dashboards/ngo/VolunteerManagement";
+import ImpactAnalytics from "./pages/dashboards/ngo/ImpactAnalytics";
 
 const queryClient = new QueryClient();
 
@@ -78,6 +81,12 @@ const App = () => (
             {/* NGO Dashboard */}
             <Route path="/dashboard/ngo" element={<NGODashboard />} />
             <Route path="/dashboard/ngo/create-campaign" element={<CreateNGOCampaign />} /> {/* Fixed component name */}
+           
+            <Route path="/dashboard/ngo/campaigns" element={<ManageCampaigns />} />
+            <Route path="/dashboard/ngo/volunteers" element={<VolunteerManagement />} />
+                        <Route path="/dashboard/ngo/analytics" element={<ImpactAnalytics />} />
+
+
             <Route path="/dashboard/ngo/profile" element={<NGOProfile />} />
             
             {/* Company Dashboard */}
