@@ -94,13 +94,43 @@ const CreateESGProgram = () => {
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Handle form submission here
-    console.log("Form submitted:", formData);
-    // Navigate back to dashboard after successful submission
-    navigate("/dashboard/company");
-  };
+  const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+
+  try {
+    const token = localStorage.getItem("token"); // assuming you store JWT here
+    const organizerId = localStorage.getItem("userId"); // your logged-in company/NGO id
+    const organizerModel = "Company"; // or "NGO" depending on logged in user
+
+    const payload = {
+      ...formData,
+      organizer: organizerId,
+      organizerModel,
+    };
+
+    const res = await fetch("http://localhost:5001/api/events/create", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      alert("Event created successfully!");
+      navigate("/dashboard/company");
+    } else {
+      alert(`Failed to create event: ${data.message}`);
+    }
+  } catch (err) {
+    console.error("Error creating event:", err);
+    alert("An unexpected error occurred while creating the event.");
+  }
+};
+
 
   const containerVariants = {
     hidden: { opacity: 0 },
