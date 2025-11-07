@@ -32,6 +32,9 @@ import DonorProfile from "./pages/dashboards/donor/Profile";
 import NGODashboard from "./pages/dashboards/ngo/NGODashboard";
 import CreateNGOCampaign from "./pages/dashboards/ngo/CreateNGOCampaign"; // Fixed import name
 import NGOProfile from "./pages/dashboards/ngo/Profile";
+import ManageCampaign from "./pages/dashboards/ngo/ManageCampaign";
+import ViewCampaign from "./pages/dashboards/ngo/ViewCampagin";
+import EditCampaign from "./pages/dashboards/ngo/EditCampagin";
 
 
 // Company Dashboard
@@ -43,6 +46,8 @@ import CompanyProfile from "./pages/dashboards/company/Profile";
 import ManageCampaigns from "./pages/dashboards/ngo/ManageCampaign";
 import VolunteerManagement from "./pages/dashboards/ngo/VolunteerManagement";
 import ImpactAnalytics from "./pages/dashboards/ngo/ImpactAnalytics";
+import EditEvent from "./pages/dashboards/company/EditEvent";
+import ViewEvent from "./pages/dashboards/company/ViewEvent";
 
 const queryClient = new QueryClient();
 
@@ -81,6 +86,9 @@ const App = () => (
             {/* NGO Dashboard */}
             <Route path="/dashboard/ngo" element={<NGODashboard />} />
             <Route path="/dashboard/ngo/create-campaign" element={<CreateNGOCampaign />} /> {/* Fixed component name */}
+            <Route path="/dashboard/ngo/manage-campaign/:id" element={<ManageCampaign />} />
+            <Route path="/dashboard/ngo/campaign/:id" element={<ViewCampaign />} />
+            <Route path="/dashboard/ngo/edit-campaign/:id" element={<EditCampaign />} />
            
             <Route path="/dashboard/ngo/campaigns" element={<ManageCampaigns />} />
             <Route path="/dashboard/ngo/volunteers" element={<VolunteerManagement />} />
@@ -93,6 +101,8 @@ const App = () => (
             <Route path="/dashboard/company" element={<CompanyDashboard />} />
             <Route path="/dashboard/company/create-program" element={<CreateESGProgram />} />
             <Route path="/dashboard/company/programs" element={<ManageEvents />} />
+            <Route path="/dashboard/company/edit-program/:id" element={<EditEvent />} />
+           <Route path="/dashboard/company/program/:id" element={<ViewEvent />} />
             <Route path="/dashboard/company/employees" element={<EmployeeParticipation />} />
             <Route path="/dashboard/company/profile" element={<CompanyProfile />} />
 
