@@ -123,62 +123,6 @@ const Onboarding = ({ role, onComplete }) => {
 
   const handleBack = () => setStep((prev) => prev - 1);
 
-  // const handleSubmit = async () => {
-  //   const onboardingData = {
-  //     profileImage: cloudinaryUrl || imagePreview,
-  //     location: formData.location,
-  //     bio: formData.bio,
-  //     interests: formData.interests,
-  //     skills: formData.skills,
-  //     experience: formData.experience,
-  //     availability: formData.availability,
-  //     organizationName: formData.organizationName,
-  //     organizationType: formData.organizationType,
-  //     companySize: formData.companySize,
-  //     industry: formData.industry,
-  //   };
-
-  //   console.log("📤 Sending onboarding data:", onboardingData);
-
-  //   try {
-  //     const token = localStorage.getItem("token");
-  //     if (!token) {
-  //       toast.error("Authentication error — please log in again");
-  //       return;
-  //     }
-
-  //     let endpoint = "";
-  //     if (role === "volunteer") endpoint = "/api/volunteers/onboarding";
-  //     else if (role === "ngo") endpoint = "/api/ngos/onboarding";
-  //     else if (role === "company") endpoint = "/api/companies/onboarding";
-  //     else if (role === "donor") endpoint = "/api/donors/onboarding";
-  //     else {
-  //       toast.error("Invalid role specified");
-  //       return;
-  //     }
-
-  //     console.log(`🔗 POST ${endpoint}`);
-
-  //     const response = await axios.post(
-  //       endpoint,
-  //       onboardingData,
-  //       {
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //           Authorization: `Bearer ${token}`,
-  //         },
-  //       }
-  //     );
-
-  //     console.log("✅ Onboarding response:", response.data);
-  //     toast.success("Profile setup complete!");
-  //     onComplete();
-  //   } catch (error: any) {
-  //     console.error("❌ Onboarding API error:", error.response?.data || error.message);
-  //     toast.error(error.response?.data?.message || "Onboarding failed");
-  //   }
-  // };
-
   const handleSubmit = async () => {
   let onboardingData: Record<string, any> = {
     profileImage: cloudinaryUrl || imagePreview,
@@ -224,8 +168,17 @@ const Onboarding = ({ role, onComplete }) => {
       };
       break;
 
+    case "athlete":
+      onboardingData = {
+        ...onboardingData,
+        skills: formData.skills,
+        experience: formData.experience,
+      };
+      break;
+
     default:
       toast.error("Invalid role specified");
+      // console.log(role);
       return;
   }
 
@@ -243,6 +196,7 @@ const Onboarding = ({ role, onComplete }) => {
     else if (role === "ngo") endpoint = "http://localhost:5000/api/ngos/onboarding";
     else if (role === "company") endpoint = "http://localhost:5000/api/companies/onboarding";
     else if (role === "donor") endpoint = "http://localhost:5000/api/donors/onboarding";
+    else if (role === "athlete") endpoint = "http://localhost:5000/api/athletes/onboarding";
 
     console.log(`🔗 POST ${endpoint}`);
 
@@ -259,6 +213,7 @@ const Onboarding = ({ role, onComplete }) => {
   } catch (error: any) {
     console.error("❌ Onboarding API error:", error.response?.data || error.message);
     toast.error(error.response?.data?.message || "Onboarding failed");
+    console.log(role)
   }
 };
 

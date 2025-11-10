@@ -26,3 +26,8 @@ Company:
 company:
 comp@mail.com
 Comp@123
+
+Athlete:
+test athlete:
+ath@mail.com
+Ath@1234

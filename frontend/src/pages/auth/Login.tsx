@@ -46,6 +46,7 @@ const Login = () => {
           donor: "/dashboard/donor",
           ngo: "/dashboard/ngo",
           company: "/dashboard/company",
+          athlete: "/dashboard/athlete",
         };
         navigate(dashboardMap[role] || "/dashboard/volunteer");
       } else {

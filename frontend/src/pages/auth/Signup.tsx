@@ -15,7 +15,7 @@ import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 import validator from "validator";
-import Onboarding from "@/components/Onboarding"; // Import the Onboarding component
+import Onboarding from "@/components/Onboarding";
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -23,7 +23,6 @@ const Signup = () => {
   const { register } = useAuth();
   const role = searchParams.get("role") || "volunteer";
 
-  // Add state to track if signup is complete
   const [showOnboarding, setShowOnboarding] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -32,6 +31,8 @@ const Signup = () => {
     password: "",
     confirmPassword: "",
     phoneNumber: "",
+    sport: "",
+    requiredFunds: "",
   });
 
   const handleSignup = async (e) => {
@@ -47,33 +48,52 @@ const Signup = () => {
       return;
     }
 
-    // ✅ Password validation using validator
-    if (!validator.isStrongPassword(formData.password, {
-      minLength: 8,
-      minLowercase: 1,
-      minUppercase: 1,
-      minNumbers: 1,
-      minSymbols: 1
-    })) {
-      toast.error("Password must be at least 8 characters long and include uppercase, lowercase, number, and symbol");
+    // ✅ Password validation
+    if (
+      !validator.isStrongPassword(formData.password, {
+        minLength: 8,
+        minLowercase: 1,
+        minUppercase: 1,
+        minNumbers: 1,
+        minSymbols: 1,
+      })
+    ) {
+      toast.error(
+        "Password must be at least 8 characters long and include uppercase, lowercase, number, and symbol"
+      );
       return;
     }
 
+    // ✅ Additional checks for athlete
+    if (role === "athlete") {
+      if (!formData.sport || !formData.requiredFunds) {
+        toast.error("Please fill in your sport and required funds");
+        return;
+      }
+    }
+
     try {
-      const res = await register(
-        {
-          name: formData.name,
-          email: formData.email,
-          password: formData.password,
-          phone: formData.phoneNumber,
-        },
-        role
-      );
+      const payload =
+        role === "athlete"
+          ? {
+              name: formData.name,
+              email: formData.email,
+              password: formData.password,
+              phone: formData.phoneNumber,
+              sport: formData.sport,
+              requiredFunds: formData.requiredFunds,
+            }
+          : {
+              name: formData.name,
+              email: formData.email,
+              password: formData.password,
+              phone: formData.phoneNumber,
+            };
+
+      const res = await register(payload, role);
 
       if (res.success) {
         toast.success(`Account created successfully! Welcome, ${formData.name}!`);
-        
-        // Show onboarding instead of navigating directly to dashboard
         setShowOnboarding(true);
       } else {
         toast.error(res.message || "Signup failed. Please try again.");
@@ -84,19 +104,18 @@ const Signup = () => {
     }
   };
 
-  // Handle onboarding completion
   const handleOnboardingComplete = () => {
     const dashboardMap = {
       volunteer: "/dashboard/volunteer",
       donor: "/dashboard/donor",
       ngo: "/dashboard/ngo",
       company: "/dashboard/company",
+      athlete: "/dashboard/athlete",
     };
 
     navigate(dashboardMap[role] || "/dashboard/volunteer");
   };
 
-  // Show onboarding if signup is complete
   if (showOnboarding) {
     return <Onboarding role={role} onComplete={handleOnboardingComplete} />;
   }
@@ -145,10 +164,10 @@ const Signup = () => {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="email">Phone</Label>
+                <Label htmlFor="phone">Phone</Label>
                 <Input
                   id="phone"
-                  type="phone"
+                  type="tel"
                   placeholder="9876543210"
                   value={formData.phoneNumber}
                   onChange={(e) =>
@@ -157,6 +176,42 @@ const Signup = () => {
                   required
                 />
               </div>
+
+              {/* ✅ Conditional Athlete Fields */}
+              {role === "athlete" && (
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="sport">Sport</Label>
+                    <Input
+                      id="sport"
+                      type="text"
+                      placeholder="e.g. Boxing, Running, Swimming"
+                      value={formData.sport}
+                      onChange={(e) =>
+                        setFormData({ ...formData, sport: e.target.value })
+                      }
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="requiredFunds">Required Funds (₹)</Label>
+                    <Input
+                      id="requiredFunds"
+                      type="number"
+                      placeholder="Enter amount needed"
+                      value={formData.requiredFunds}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          requiredFunds: e.target.value,
+                        })
+                      }
+                      required
+                    />
+                  </div>
+                </>
+              )}
+
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
                 <Input
@@ -186,7 +241,11 @@ const Signup = () => {
                   required
                 />
               </div>
-              <Button type="submit" className="w-full bg-accent hover:bg-accent/90">
+
+              <Button
+                type="submit"
+                className="w-full bg-accent hover:bg-accent/90"
+              >
                 Create Account
               </Button>
             </form>

@@ -49,6 +49,13 @@ import ImpactAnalytics from "./pages/dashboards/ngo/ImpactAnalytics";
 import EditEvent from "./pages/dashboards/company/EditEvent";
 import ViewEvent from "./pages/dashboards/company/ViewEvent";
 
+//Athlete Dashboard
+import AthleteDashboard from "./pages/dashboards/athlete/AthleteDashboard";
+import AthleteCampaign from "./pages/dashboards/athlete/AthleteCampaign";
+import AthleteDonations from "./pages/dashboards/athlete/AthleteDonations";
+import AthleteAchievements from "./pages/dashboards/athlete/AthleteAchievements";
+import AthleteProfile from "./pages/dashboards/athlete/Profile";
+
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -88,13 +95,10 @@ const App = () => (
             <Route path="/dashboard/ngo/create-campaign" element={<CreateNGOCampaign />} /> {/* Fixed component name */}
             <Route path="/dashboard/ngo/manage-campaign/:id" element={<ManageCampaign />} />
             <Route path="/dashboard/ngo/campaign/:id" element={<ViewCampaign />} />
-            <Route path="/dashboard/ngo/edit-campaign/:id" element={<EditCampaign />} />
-           
+            <Route path="/dashboard/ngo/edit-campaign/:id" element={<EditCampaign />} />           
             <Route path="/dashboard/ngo/campaigns" element={<ManageCampaigns />} />
             <Route path="/dashboard/ngo/volunteers" element={<VolunteerManagement />} />
-                        <Route path="/dashboard/ngo/analytics" element={<ImpactAnalytics />} />
-
-
+            <Route path="/dashboard/ngo/analytics" element={<ImpactAnalytics />} />
             <Route path="/dashboard/ngo/profile" element={<NGOProfile />} />
             
             {/* Company Dashboard */}
@@ -105,6 +109,13 @@ const App = () => (
            <Route path="/dashboard/company/program/:id" element={<ViewEvent />} />
             <Route path="/dashboard/company/employees" element={<EmployeeParticipation />} />
             <Route path="/dashboard/company/profile" element={<CompanyProfile />} />
+
+            {/* Athlete Dashboard */}
+            <Route path="/dashboard/athlete" element={<AthleteDashboard />} />
+            <Route path="/dashboard/athlete/campaign" element={<AthleteCampaign />} />
+            <Route path="/dashboard/athlete/donations" element={<AthleteDonations />} />
+            <Route path="/dashboard/athlete/achievements" element={<AthleteAchievements />} />
+            <Route path="/dashboard/athlete/profile" element={<AthleteProfile />} />
 
             {/* 404 */}
             <Route path="*" element={<NotFound />} />

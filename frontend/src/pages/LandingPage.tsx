@@ -1567,6 +1567,35 @@ const LandingPage = () => {
             Become a Sponsor
           </Button>
         </div>
+        
+        {/* Athlete Enrollment CTA */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          viewport={{ once: true }}
+          className="mt-8 pt-8 border-t border-green-200"
+        >
+          <h4 className="text-lg font-semibold text-gray-700 mb-4">Are you an athlete with a mission?</h4>
+          <Button 
+            size="lg" 
+            className="bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700 text-white px-8 shadow-lg hover:shadow-xl transition-all duration-300"
+            onClick={() => navigate("/auth/signup?role=athlete")}
+          >
+            <Star className="w-5 h-5 mr-2" />
+            <motion.span
+              animate={{ x: [0, 5, 0] }}
+              transition={{ duration: 2, repeat: Infinity }}
+              className="inline-flex items-center"
+            >
+            Enlist as an Athlete
+            <ArrowRight className="ml-2 w-5 h-5" />
+            </motion.span>
+          </Button>
+          <p className="text-sm text-gray-600 mt-3">
+            Join our platform and start raising funds for your community initiatives
+          </p>
+        </motion.div>
       </div>
     </motion.div>
   </div>
