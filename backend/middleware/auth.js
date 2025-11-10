@@ -3,6 +3,7 @@ import Volunteer from "../models/Volunteer.js";
 import Donor from "../models/Donor.js";
 import NGO from "../models/Ngo.js";
 import Company from "../models/Company.js";
+import Athlete from "../models/Athlete.js";
 
 export const authenticate = async (req, res, next) => {
   try {
@@ -21,7 +22,8 @@ export const authenticate = async (req, res, next) => {
       (await Volunteer.findById(decoded.id)) ||
       (await Donor.findById(decoded.id)) ||
       (await NGO.findById(decoded.id))||
-      (await Company.findById(decoded.id));
+      (await Company.findById(decoded.id))||
+      (await Athlete.findById(decoded.id));
 
     if (!user) {
       return res
@@ -34,6 +36,7 @@ export const authenticate = async (req, res, next) => {
     req.donor = user instanceof Donor ? user : null;
     req.ngo = user instanceof NGO ? user : null;
     req.company = user instanceof Company ? user : null;
+    req.athlete = user instanceof Athlete ? user : null;
 
     next();
   } catch (error) {

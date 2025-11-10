@@ -1,7 +1,13 @@
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { HandHeart, Heart, Building2, Briefcase } from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { HandHeart, Heart, Building2, Briefcase, Dumbbell } from "lucide-react";
 
 const RoleSelection = () => {
   const navigate = useNavigate();
@@ -41,6 +47,14 @@ const RoleSelection = () => {
       color: "text-purple-500",
       path: `/auth/${mode}?role=company`,
     },
+    {
+      id: "athlete",
+      title: "Athlete",
+      description: "Join athletic programs and request sponsorships",
+      icon: Dumbbell,
+      color: "text-orange-500",
+      path: `/auth/${mode}?role=athlete`,
+    },
   ];
 
   return (
@@ -57,7 +71,7 @@ const RoleSelection = () => {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {roles.map((role, index) => (
             <motion.div
               key={role.id}
@@ -72,11 +86,14 @@ const RoleSelection = () => {
                 <CardHeader>
                   <role.icon className={`w-16 h-16 ${role.color} mb-4`} />
                   <CardTitle className="text-2xl">{role.title}</CardTitle>
-                  <CardDescription className="text-base">{role.description}</CardDescription>
+                  <CardDescription className="text-base">
+                    {role.description}
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-muted-foreground">
-                    Click to {mode === "login" ? "login" : "sign up"} as {role.title.toLowerCase()}
+                    Click to {mode === "login" ? "login" : "sign up"} as{" "}
+                    {role.title.toLowerCase()}
                   </p>
                 </CardContent>
               </Card>

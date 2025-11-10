@@ -30,4 +30,9 @@ Comp@123
 Athlete:
 test athlete:
 ath@mail.com
-Ath@1234
+athlete:
+athl@mail.com
+Codex@123
+athletes:
+athle@mail.com
+Athl@123

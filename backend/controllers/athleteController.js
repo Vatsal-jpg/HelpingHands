@@ -21,16 +21,16 @@ const generateToken = (id) => {
 
 // ---- Predefined Interests ----
 const athleteInterests = [
-  "Fitness",
-  "Nutrition",
-  "Mental Health",
-  "Skill Training",
-  "Community Events",
-  "Sponsorship Opportunities",
-  "Media Exposure",
-  "Team Building",
-  "Leadership",
-  "Social Impact",
+  "Food Distribution",
+  "Educational Workshops",
+  "Healthcare Camps",
+  "Environmental Conservation",
+  "Community Building",
+  "Disaster Relief",
+  "Animal Welfare",
+  "Arts & Culture",
+  "Sports & Recreation",
+  "Technology & Innovation",
 ];
 
 // ✅ REGISTER ATHLETE

@@ -10,7 +10,7 @@ router.post("/login-athlete", loginAthlete);
 
 router.get("/profile-athlete", authenticate, getAthleteProfile);
 
-router.put("/onboarding", authenticate, completeAthleteOnboarding);
+router.post("/onboarding", authenticate, completeAthleteOnboarding);
 
 router.patch("/update-funds/:id", authenticate, updateFunds);
 
