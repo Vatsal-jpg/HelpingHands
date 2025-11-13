@@ -51,10 +51,10 @@ const ViewEvent: React.FC = () => {
   ];
 
   useEffect(() => {
-    const fetchEvent = async () => {
+    const fetchEvent = async () => {  
       setLoading(true);
       try {
-        const res = await fetch(`http://localhost:5001/api/events/${id}/details`);
+        const res = await fetch(`http://localhost:5000/api/events/${id}/details`);
         const data = await res.json();
         setEvent(data.data);
       } catch (err) {

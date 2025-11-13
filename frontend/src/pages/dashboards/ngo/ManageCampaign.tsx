@@ -45,7 +45,7 @@ const ManageCampaign: React.FC = () => {
     const fetchEvents = async () => {
       setLoading(true);
       try {
-        const response = await fetch("http://localhost:5001/api/events/all");
+        const response = await fetch("http://localhost:5000/api/events/all");
         const result = await response.json();
 
         // ✅ Filter events where organizerModel === "ngo"
@@ -80,7 +80,7 @@ const ManageCampaign: React.FC = () => {
       setLoading(true);
 
       // ✅ Send delete request to backend
-      const response = await fetch(`http://localhost:5001/api/events/${eventId}/delete`, {
+      const response = await fetch(`http://localhost:5000/api/events/${eventId}/delete`, {
         method: "DELETE",
         credentials: "include", // ensures cookies are sent for authentication
         headers: {

@@ -19,29 +19,19 @@ const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "1d" });
 };
 
-// ---- Predefined Interests ----
-const athleteInterests = [
-  "Food Distribution",
-  "Educational Workshops",
-  "Healthcare Camps",
-  "Environmental Conservation",
-  "Community Building",
-  "Disaster Relief",
-  "Animal Welfare",
-  "Arts & Culture",
-  "Sports & Recreation",
-  "Technology & Innovation",
-];
-
 // ✅ REGISTER ATHLETE
 export const registerAthlete = async (req, res) => {
   try {
-    const { name, email, password, phone, sport, achievements, requiredFunds } = req.body;
+    const { name, email, password, phone } = req.body;
+    const primarySport = req.body.sport;
     logger.info(`Athlete Register attempt: ${email}`);
 
-    if (!name || !email || !password || !phone || !sport || !requiredFunds) {
+    if (!name || !email || !password || !phone || !primarySport) {
       logger.warn("Athlete registration failed — missing fields");
-      return res.status(400).json({ success: false, message: "All required fields must be filled" });
+      return res.status(400).json({ 
+        success: false, 
+        message: "Name, email, password, phone, and primary sport are required" 
+      });
     }
 
     const existingAthlete = await Athlete.findOne({ email });
@@ -56,19 +46,22 @@ export const registerAthlete = async (req, res) => {
       email,
       password: hashedPassword,
       phone,
-      sport,
-      achievements,
-      requiredFunds,
-      donors: [],
+      primarySport,
+      onboardingCompleted: false,
+      accountStatus: "active",
     });
 
     const token = generateToken(athlete._id);
     logger.info(`Athlete registered successfully: ${athlete.email}`);
 
+    // Return athlete without password
+    const athleteData = athlete.toObject();
+    delete athleteData.password;
+
     res.status(201).json({
       success: true,
       message: "Athlete registration successful",
-      athlete,
+      athlete: athleteData,
       token,
     });
   } catch (error) {
@@ -103,10 +96,14 @@ export const loginAthlete = async (req, res) => {
     const token = generateToken(athlete._id);
     logger.info(`Athlete logged in: ${email}`);
 
+    // Return athlete without password
+    const athleteData = athlete.toObject();
+    delete athleteData.password;
+
     res.status(200).json({
       success: true,
       message: "Athlete login successful",
-      athlete,
+      athlete: athleteData,
       token,
     });
   } catch (error) {
@@ -118,7 +115,7 @@ export const loginAthlete = async (req, res) => {
 // ✅ GET ATHLETE PROFILE
 export const getAthleteProfile = async (req, res) => {
   try {
-    const athlete = req.athlete;
+    const athlete = await Athlete.findById(req.athlete._id).select("-password");
     if (!athlete) {
       return res.status(404).json({ success: false, message: "Athlete not found" });
     }
@@ -131,76 +128,78 @@ export const getAthleteProfile = async (req, res) => {
   }
 };
 
-// ✅ UPDATE FUNDS
-export const updateFunds = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { amount, donorId } = req.body;
-
-    if (!amount || !donorId) {
-      logger.warn("Update funds failed — missing amount or donorId");
-      return res.status(400).json({ success: false, message: "Amount and donorId are required" });
-    }
-
-    const athlete = await Athlete.findById(id);
-    if (!athlete) {
-      logger.warn(`Athlete not found for update: ${id}`);
-      return res.status(404).json({ success: false, message: "Athlete not found" });
-    }
-
-    athlete.raisedFunds += Number(amount);
-    athlete.donors.push(donorId);
-    await athlete.save();
-
-    logger.info(`Funds updated for ${athlete.email} | Amount: ${amount} | Donor: ${donorId}`);
-
-    res.status(200).json({
-      success: true,
-      message: "Funds updated successfully",
-      updatedRaisedFunds: athlete.raisedFunds,
-      donors: athlete.donors,
-    });
-  } catch (error) {
-    logger.error(`Update funds error: ${error.message}`);
-    res.status(500).json({ success: false, message: error.message });
-  }
-};
-
 // ✅ COMPLETE ATHLETE ONBOARDING
 export const completeAthleteOnboarding = async (req, res) => {
   try {
     const athleteId = req.athlete._id;
-    const { profileImage, location, bio, experience, interests } = req.body;
+    const {
+      profileImage,
+      dateOfBirth,
+      gender,
+      location,
+      bio,
+      primarySport,
+      secondarySports,
+      specialization,
+      currentLevel,
+      careerStartYear,
+      coachName,
+      trainingCenter,
+      causeInterests,
+      targetImpact,
+      socialMedia,
+    } = req.body;
 
     logger.info(`Onboarding attempt for athlete: ${req.athlete.email}`);
 
     // Validate required fields
-    if (!location) {
+    if (!location || !location.city || !location.state) {
       logger.warn("Athlete onboarding failed — location missing");
-      return res.status(400).json({ success: false, message: "Location is required" });
+      return res.status(400).json({ success: false, message: "City and state are required" });
     }
 
-    if (!interests || !Array.isArray(interests) || interests.length === 0) {
-      logger.warn("Athlete onboarding failed — no interests selected");
-      return res.status(400).json({ success: false, message: "At least one interest is required" });
+    if (!primarySport || !currentLevel) {
+      logger.warn("Athlete onboarding failed — sport or level missing");
+      return res.status(400).json({ 
+        success: false, 
+        message: "Primary sport and current level are required" 
+      });
     }
 
-    // Validate interests
-    if (interests.some((interest) => !athleteInterests.includes(interest))) {
-      logger.warn("Athlete onboarding failed — invalid interests");
-      return res.status(400).json({ success: false, message: "Invalid interests provided" });
+    if (!causeInterests || !Array.isArray(causeInterests) || causeInterests.length === 0) {
+      logger.warn("Athlete onboarding failed — no cause interests");
+      return res.status(400).json({ 
+        success: false, 
+        message: "At least one cause interest is required" 
+      });
     }
+
+    const updateData = {
+      profileImage,
+      dateOfBirth,
+      gender,
+      location: {
+        city: location.city,
+        state: location.state,
+        country: location.country || "India",
+      },
+      bio,
+      primarySport,
+      secondarySports: secondarySports || [],
+      specialization,
+      currentLevel,
+      careerStartYear,
+      coachName,
+      trainingCenter,
+      causeInterests,
+      targetImpact: targetImpact || {},
+      socialMedia: socialMedia || {},
+      onboardingCompleted: true,
+    };
 
     const updatedAthlete = await Athlete.findByIdAndUpdate(
       athleteId,
-      {
-        profileImage: profileImage || undefined,
-        location,
-        bio: bio || undefined,
-        experience: experience || undefined,
-        interests,
-        onboardingCompleted: true,
-      },
+      updateData,
       { new: true, runValidators: true }
     ).select("-password");
 
@@ -223,5 +222,451 @@ export const completeAthleteOnboarding = async (req, res) => {
       message: "Failed to complete onboarding",
       error: error.message,
     });
+  }
+};
+
+// ✅ UPDATE CAMPAIGN
+export const updateCampaign = async (req, res) => {
+  try {
+    const athleteId = req.athlete._id;
+    const { title, description, story, goalAmount, endDate, category, images, videoUrl } = req.body;
+
+    logger.info(`Campaign update attempt for athlete: ${req.athlete.email}`);
+
+    const athlete = await Athlete.findById(athleteId);
+    if (!athlete) {
+      return res.status(404).json({ success: false, message: "Athlete not found" });
+    }
+
+    // Update campaign object
+    athlete.campaign = {
+      ...athlete.campaign,
+      title: title || athlete.campaign.title,
+      description: description || athlete.campaign.description,
+      story: story || athlete.campaign.story,
+      goalAmount: goalAmount || athlete.campaign.goalAmount,
+      endDate: endDate || athlete.campaign.endDate,
+      category: category || athlete.campaign.category,
+      images: images || athlete.campaign.images,
+      videoUrl: videoUrl || athlete.campaign.videoUrl,
+      status: athlete.campaign.status || "active",
+    };
+
+    await athlete.save();
+    logger.info(`Campaign updated for athlete: ${athlete.email}`);
+
+    res.status(200).json({
+      success: true,
+      message: "Campaign updated successfully",
+      campaign: athlete.campaign,
+    });
+  } catch (error) {
+    logger.error(`Campaign update error: ${error.message}`);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ✅ ADD DONATION (called when donor donates)
+export const addDonation = async (req, res) => {
+  try {
+    const { athleteId } = req.params;
+    const { donorId, donorName, amount, message, type, anonymous } = req.body;
+
+    if (!amount || amount <= 0) {
+      return res.status(400).json({ success: false, message: "Valid amount is required" });
+    }
+
+    const athlete = await Athlete.findById(athleteId);
+    if (!athlete) {
+      return res.status(404).json({ success: false, message: "Athlete not found" });
+    }
+
+    const donation = {
+      donorId,
+      donorName: anonymous ? "Anonymous" : donorName,
+      amount,
+      message,
+      type: type || "one-time",
+      anonymous: anonymous || false,
+      date: new Date(),
+    };
+
+    athlete.donations.push(donation);
+    athlete.campaign.raisedAmount += amount;
+    
+    // Update analytics
+    athlete.analytics.averageDonation = 
+      athlete.campaign.raisedAmount / athlete.donations.length;
+
+    await athlete.save();
+
+    logger.info(`Donation added for athlete ${athlete.email}: ₹${amount} from ${donorName || "Anonymous"}`);
+
+    res.status(200).json({
+      success: true,
+      message: "Donation recorded successfully",
+      donation,
+      totalRaised: athlete.campaign.raisedAmount,
+    });
+  } catch (error) {
+    logger.error(`Add donation error: ${error.message}`);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ✅ GET DONATIONS
+export const getDonations = async (req, res) => {
+  try {
+    const athleteId = req.athlete._id;
+
+    const athlete = await Athlete.findById(athleteId)
+      .populate('donations.donorId', 'name email')
+      .select('donations campaign.raisedAmount analytics.averageDonation');
+
+    if (!athlete) {
+      return res.status(404).json({ success: false, message: "Athlete not found" });
+    }
+
+    logger.info(`Donations fetched for athlete: ${req.athlete.email}`);
+
+    res.status(200).json({
+      success: true,
+      donations: athlete.donations,
+      totalRaised: athlete.campaign.raisedAmount,
+      averageDonation: athlete.analytics.averageDonation,
+      totalDonors: athlete.donations.length,
+    });
+  } catch (error) {
+    logger.error(`Get donations error: ${error.message}`);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ✅ ADD ACHIEVEMENT
+export const addAchievement = async (req, res) => {
+  try {
+    const athleteId = req.athlete._id;
+    const { title, date, location, sport, description, type, medal, image, certificateUrl } = req.body;
+
+    logger.info(`Add achievement attempt for athlete: ${req.athlete.email}`);
+
+    if (!title || !date || !location || !sport) {
+      logger.warn("Add achievement failed — missing fields");
+      return res.status(400).json({ 
+        success: false, 
+        message: "Title, date, location, and sport are required" 
+      });
+    }
+
+    const athlete = await Athlete.findById(athleteId);
+    if (!athlete) {
+      return res.status(404).json({ success: false, message: "Athlete not found" });
+    }
+
+    const newAchievement = {
+      title,
+      date,
+      location,
+      sport,
+      description,
+      type: type || "medal",
+      medal,
+      image,
+      certificateUrl,
+      verified: false,
+      likes: 0,
+      comments: 0,
+    };
+
+    athlete.achievements.push(newAchievement);
+
+    // Update stats
+    if (medal === "Gold") athlete.stats.goldMedals++;
+    if (medal === "Silver") athlete.stats.silverMedals++;
+    if (medal === "Bronze") athlete.stats.bronzeMedals++;
+    if (medal) athlete.stats.totalMedals++;
+
+    await athlete.save();
+
+    logger.info(`Achievement added for athlete: ${athlete.email}`);
+
+    res.status(201).json({
+      success: true,
+      message: "Achievement added successfully",
+      achievement: newAchievement,
+      stats: athlete.stats,
+    });
+  } catch (error) {
+    logger.error(`Add achievement error: ${error.message}`);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ✅ UPDATE ACHIEVEMENT
+export const updateAchievement = async (req, res) => {
+  try {
+    const athleteId = req.athlete._id;
+    const { achievementId } = req.params;
+    const updateData = req.body;
+
+    logger.info(`Update achievement attempt for athlete: ${req.athlete.email}`);
+
+    const athlete = await Athlete.findById(athleteId);
+    if (!athlete) {
+      return res.status(404).json({ success: false, message: "Athlete not found" });
+    }
+
+    const achievementIndex = athlete.achievements.findIndex(
+      (a) => a._id.toString() === achievementId
+    );
+
+    if (achievementIndex === -1) {
+      return res.status(404).json({ success: false, message: "Achievement not found" });
+    }
+
+    const oldMedal = athlete.achievements[achievementIndex].medal;
+    const newMedal = updateData.medal;
+
+    // Update stats if medal changed
+    if (oldMedal !== newMedal) {
+      if (oldMedal === "Gold") athlete.stats.goldMedals--;
+      if (oldMedal === "Silver") athlete.stats.silverMedals--;
+      if (oldMedal === "Bronze") athlete.stats.bronzeMedals--;
+      
+      if (newMedal === "Gold") athlete.stats.goldMedals++;
+      if (newMedal === "Silver") athlete.stats.silverMedals++;
+      if (newMedal === "Bronze") athlete.stats.bronzeMedals++;
+    }
+
+    athlete.achievements[achievementIndex] = {
+      ...athlete.achievements[achievementIndex].toObject(),
+      ...updateData,
+    };
+
+    await athlete.save();
+
+    logger.info(`Achievement updated for athlete: ${athlete.email}`);
+
+    res.status(200).json({
+      success: true,
+      message: "Achievement updated successfully",
+      achievement: athlete.achievements[achievementIndex],
+    });
+  } catch (error) {
+    logger.error(`Update achievement error: ${error.message}`);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ✅ DELETE ACHIEVEMENT
+export const deleteAchievement = async (req, res) => {
+  try {
+    const athleteId = req.athlete._id;
+    const { achievementId } = req.params;
+
+    logger.info(`Delete achievement attempt for athlete: ${req.athlete.email}`);
+
+    const athlete = await Athlete.findById(athleteId);
+    if (!athlete) {
+      return res.status(404).json({ success: false, message: "Athlete not found" });
+    }
+
+    const achievement = athlete.achievements.find(a => a._id.toString() === achievementId);
+    if (!achievement) {
+      return res.status(404).json({ success: false, message: "Achievement not found" });
+    }
+
+    // Update stats
+    if (achievement.medal === "Gold") athlete.stats.goldMedals--;
+    if (achievement.medal === "Silver") athlete.stats.silverMedals--;
+    if (achievement.medal === "Bronze") athlete.stats.bronzeMedals--;
+    if (achievement.medal) athlete.stats.totalMedals--;
+
+    athlete.achievements = athlete.achievements.filter(
+      (a) => a._id.toString() !== achievementId
+    );
+
+    await athlete.save();
+
+    logger.info(`Achievement deleted for athlete: ${athlete.email}`);
+
+    res.status(200).json({
+      success: true,
+      message: "Achievement deleted successfully",
+    });
+  } catch (error) {
+    logger.error(`Delete achievement error: ${error.message}`);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ✅ GET ALL ACHIEVEMENTS
+export const getAchievements = async (req, res) => {
+  try {
+    const athleteId = req.athlete._id;
+
+    const athlete = await Athlete.findById(athleteId).select("achievements stats");
+    if (!athlete) {
+      return res.status(404).json({ success: false, message: "Athlete not found" });
+    }
+
+    logger.info(`Achievements fetched for athlete: ${req.athlete.email}`);
+
+    res.status(200).json({
+      success: true,
+      achievements: athlete.achievements || [],
+      stats: athlete.stats,
+    });
+  } catch (error) {
+    logger.error(`Get achievements error: ${error.message}`);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ✅ UPDATE PROFILE
+export const updateProfile = async (req, res) => {
+  try {
+    const athleteId = req.athlete._id;
+    const updateData = req.body;
+
+    logger.info(`Profile update attempt for athlete: ${req.athlete.email}`);
+
+    // Remove sensitive fields
+    delete updateData.password;
+    delete updateData.email;
+    delete updateData.donations;
+    delete updateData.achievements;
+
+    const updatedAthlete = await Athlete.findByIdAndUpdate(
+      athleteId,
+      updateData,
+      { new: true, runValidators: true }
+    ).select("-password");
+
+    if (!updatedAthlete) {
+      return res.status(404).json({ success: false, message: "Athlete not found" });
+    }
+
+    logger.info(`Profile updated for athlete: ${updatedAthlete.email}`);
+
+    res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+      athlete: updatedAthlete,
+    });
+  } catch (error) {
+    logger.error(`Profile update error: ${error.message}`);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// GET CAMPAIGN DETAILS
+export const getAthleteCampaign = async (req, res) => {
+  try {
+    const athlete = await Athlete.findById(req.athlete._id).select('campaign donations');
+    if (!athlete || !athlete.campaign) {
+      return res.status(404).json({ success: false, message: 'Campaign not found' });
+    }
+    const campaign = {
+      ...athlete.campaign.toObject(),
+      goalAmount: athlete.campaign.goalAmount,
+      raisedAmount: athlete.campaign.raisedAmount,
+      videoUrl: athlete.campaign.videoUrl,
+      milestones: athlete.campaign.milestones.map(m => ({
+        ...m.toObject(),
+        description: m.description
+      }))
+    };
+    res.status(200).json({ success: true, campaign, donations: athlete.donations || [] });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ✅ POST CAMPAIGN UPDATE
+export const postCampaignUpdate = async (req, res) => {
+  try {
+    const athleteId = req.athlete._id;
+    const { title, content, images } = req.body;
+
+    logger.info(`Post campaign update for athlete: ${req.athlete.email}`);
+
+    if (!title || !content) {
+      return res.status(400).json({ 
+        success: false, 
+        message: "Title and content are required" 
+      });
+    }
+
+    const athlete = await Athlete.findById(athleteId);
+    if (!athlete) {
+      return res.status(404).json({ success: false, message: "Athlete not found" });
+    }
+
+    const newUpdate = {
+      title,
+      content,
+      images: images || [],
+      date: new Date(),
+      likes: 0,
+      comments: [],
+    };
+
+    athlete.campaignUpdates.push(newUpdate);
+    await athlete.save();
+
+    logger.info(`Campaign update posted for athlete: ${athlete.email}`);
+
+    res.status(201).json({
+      success: true,
+      message: "Campaign update posted successfully",
+      update: newUpdate,
+    });
+  } catch (error) {
+    logger.error(`Post campaign update error: ${error.message}`);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ✅ GET CAMPAIGN UPDATES
+export const getCampaignUpdates = async (req, res) => {
+  try {
+    const athleteId = req.athlete._id;
+
+    const athlete = await Athlete.findById(athleteId).select("campaignUpdates");
+    if (!athlete) {
+      return res.status(404).json({ success: false, message: "Athlete not found" });
+    }
+
+    res.status(200).json({
+      success: true,
+      updates: athlete.campaignUpdates || [],
+    });
+  } catch (error) {
+    logger.error(`Get campaign updates error: ${error.message}`);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ✅ THANK DONOR
+export const thankDonor = async (req, res) => {
+  try {
+    const { donationId } = req.params;
+    const athlete = await Athlete.findById(req.athlete._id);
+    if (!athlete) {
+      return res.status(404).json({ success: false, message: 'Athlete not found' });
+    }
+    const donation = athlete.donations.id(donationId);
+    if (!donation) {
+      return res.status(404).json({ success: false, message: 'Donation not found' });
+    }
+    if (donation.thanked) {
+      return res.status(400).json({ success: false, message: 'Donation already thanked' });
+    }
+    donation.thanked = true;
+    await athlete.save();
+    res.status(200).json({ success: true, message: 'Donor thanked successfully' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
   }
 };

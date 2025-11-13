@@ -36,3 +36,6 @@ Codex@123
 athletes:
 athle@mail.com
 Athl@123
+athlete:
+at@gmail.com
+Cricket@1

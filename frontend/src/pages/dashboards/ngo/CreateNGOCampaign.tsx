@@ -12,9 +12,12 @@ import { CalendarIcon, ArrowLeft, Upload, MapPin, Users, Target, Image as ImageI
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import DashboardSidebar from "@/components/DashboardSidebar";
+import { useCloudinaryUpload } from "@/hooks/useCloudinaryUpload"; 
 
 const CreateNGOCampaign = () => {
   const navigate = useNavigate();
+  const { uploadImage } = useCloudinaryUpload();
+
   
   // Sidebar links for NGO
   const sidebarLinks = [
@@ -114,7 +117,7 @@ const CreateNGOCampaign = () => {
   try {
     const token = localStorage.getItem("token"); // wherever you store JWT after login
 
-const response = await fetch("http://localhost:5001/api/events/create", {
+const response = await fetch("http://localhost:5000/api/events/create", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
@@ -650,28 +653,75 @@ const response = await fetch("http://localhost:5001/api/events/create", {
                   </CardHeader>
                   <CardContent className="space-y-6">
                     <div className="space-y-2">
-                      <label className="text-sm font-medium text-gray-700">
-                        Campaign Images
-                      </label>
-                      <motion.div 
-                        className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-blue-400 transition-all duration-300 cursor-pointer bg-white/50"
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                      >
-                        <motion.div
-                          animate={{ y: [0, -5, 0] }}
-                          transition={{ duration: 2, repeat: Infinity }}
-                        >
-                          <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                        </motion.div>
-                        <p className="text-gray-600 mb-2">
-                          Upload images that showcase your campaign
-                        </p>
-                        <Button variant="outline" type="button" className="border-gray-300 hover:border-blue-400">
-                          Select Files
-                        </Button>
-                      </motion.div>
-                    </div>
+  <label className="text-sm font-medium text-gray-700">
+    Campaign Images
+  </label>
+
+  <motion.div
+    className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-blue-400 transition-all duration-300 bg-white/50"
+    whileHover={{ scale: 1.02 }}
+    whileTap={{ scale: 0.98 }}
+  >
+    <motion.div
+      animate={{ y: [0, -5, 0] }}
+      transition={{ duration: 2, repeat: Infinity }}
+    >
+      <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+    </motion.div>
+
+    <p className="text-gray-600 mb-2">
+      Upload images that showcase your campaign
+    </p>
+
+    {/* ✅ Hidden input, but manually triggered via ref */}
+    <input
+      ref={(ref) => (window.fileInputRef = ref)} // attach to global for clarity
+      type="file"
+      accept="image/*"
+      multiple
+      onChange={async (e) => {
+        const files = e.target.files;
+        if (!files) return;
+
+        const uploadedUrls: string[] = [];
+        for (const file of files) {
+          const url = await uploadImage(file);
+          if (url) uploadedUrls.push(url);
+        }
+
+        setFormData((prev) => ({
+          ...prev,
+          images: [...prev.images, ...uploadedUrls],
+        }));
+      }}
+      className="hidden"
+    />
+
+    {/* ✅ This now reliably opens file dialog */}
+    <Button
+      variant="outline"
+      type="button"
+      className="border-gray-300 hover:border-blue-400"
+      onClick={() => window.fileInputRef?.click()}
+    >
+      Select Files
+    </Button>
+
+    {formData.images.length > 0 && (
+      <div className="mt-4 flex flex-wrap gap-3 justify-center">
+        {formData.images.map((img, idx) => (
+          <img
+            key={idx}
+            src={img}
+            alt={`Campaign ${idx + 1}`}
+            className="w-24 h-24 object-cover rounded-lg shadow-md"
+          />
+        ))}
+      </div>
+    )}
+  </motion.div>
+</div>
+
 
                     <motion.div 
                       className="flex gap-4 pt-4"

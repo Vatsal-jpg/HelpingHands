@@ -11,6 +11,7 @@ import { Upload, User, ArrowRight, ArrowLeft, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useCloudinaryUpload } from "@/hooks/useCloudinaryUpload";
 import axios from "axios";
+import AthleteOnboarding from "./AthleteOnboarding";
 
 const Onboarding = ({ role, onComplete }) => {
   const [step, setStep] = useState(1);
@@ -57,6 +58,10 @@ const Onboarding = ({ role, onComplete }) => {
     "Photography/Videography",
     "Social Media Management",
   ];
+
+  if (role === "athlete") {
+    return <AthleteOnboarding onComplete={onComplete} />;
+  }
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -390,6 +395,8 @@ const Onboarding = ({ role, onComplete }) => {
                   </div>
                 </>
               )}
+
+              
             </div>
           </motion.div>
         );

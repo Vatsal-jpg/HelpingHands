@@ -12,9 +12,12 @@ import { CalendarIcon, ArrowLeft, Upload, MapPin, Users, User, Target, Image as 
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import DashboardSidebar from "@/components/DashboardSidebar"; // Add this import
+import { useCloudinaryUpload } from "@/hooks/useCloudinaryUpload";
 
 const CreateESGProgram = () => {
   const navigate = useNavigate();
+  const { uploadImage, uploading } = useCloudinaryUpload();
+
   
   // Add sidebar links for the DashboardSidebar
   const sidebarLinks = [
@@ -25,6 +28,24 @@ const CreateESGProgram = () => {
       { name: "Profile", path: "/dashboard/company/profile", icon: <User className="w-5 h-5" /> },
 
   ];
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const files = e.target.files;
+  if (!files || files.length === 0) return;
+
+  const uploadedUrls: string[] = [];
+
+  for (const file of Array.from(files)) {
+    const url = await uploadImage(file);
+    if (url) uploadedUrls.push(url);
+  }
+
+  setFormData(prev => ({
+    ...prev,
+    images: [...prev.images, ...uploadedUrls],
+  }));
+};
+
 
   const [formData, setFormData] = useState({
     name: "",
@@ -108,7 +129,7 @@ const CreateESGProgram = () => {
       organizerModel,
     };
 
-    const res = await fetch("http://localhost:5001/api/events/create", {
+    const res = await fetch("http://localhost:5000/api/events/create", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -519,15 +540,30 @@ const CreateESGProgram = () => {
                     <label className="text-sm font-medium text-foreground">
                       Program Images
                     </label>
-                    <div className="border-2 border-dashed border-border/50 rounded-lg p-8 text-center hover:border-accent/50 transition-colors cursor-pointer">
-                      <Upload className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                      <p className="text-muted-foreground mb-2">
-                        Upload images related to your program
-                      </p>
-                      <Button variant="outline" type="button">
-                        Select Files
-                      </Button>
-                    </div>
+                    <div className="border-2 border-dashed border-border/50 rounded-lg p-8 text-center hover:border-accent/50 transition-colors">
+  <Upload className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+  <p className="text-muted-foreground mb-2">
+    Upload images related to your program
+  </p>
+  <Input
+    type="file"
+    accept="image/*"
+    multiple
+    onChange={handleFileChange}
+    disabled={uploading}
+    className="cursor-pointer bg-background/50 border-border/50"
+  />
+  {uploading && <p className="text-sm text-muted-foreground mt-2">Uploading...</p>}
+
+  {formData.images.length > 0 && (
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4">
+      {formData.images.map((img, idx) => (
+        <img key={idx} src={img} alt={`Program image ${idx}`} className="rounded-lg object-cover w-full h-32" />
+      ))}
+    </div>
+  )}
+</div>
+
                   </div>
 
                   <div className="flex gap-4 pt-4">
