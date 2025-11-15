@@ -213,11 +213,16 @@ export const getRegisteredEvents = async (req, res) => {
       return res.status(400).json({ success: false, message: "Invalid User ID" });
     }
 
-    // Find events where this volunteer is registered
     const events = await Event.find({
-      "registrations.user": userId,
-      "registrations.status": "Registered"
-    });
+      registrations: {
+        $elemMatch: {
+          user: userId,
+          status: "Registered"
+        }
+      }
+    })
+    .populate("organizer", "name email") 
+    .populate("registrations.user", "name email");
 
     res.status(200).json({ success: true, data: events });
   } catch (err) {
@@ -225,6 +230,7 @@ export const getRegisteredEvents = async (req, res) => {
     res.status(500).json({ success: false, message: err.message });
   }
 };
+
 
 export const cancelRegistration = async (req, res) => {
   try {
@@ -236,10 +242,12 @@ export const cancelRegistration = async (req, res) => {
     }
 
     const event = await Event.findById(eventId);
-    if (!event) return res.status(404).json({ success: false, message: "Event not found" });
+    if (!event)
+      return res.status(404).json({ success: false, message: "Event not found" });
 
-    event.registrations = event.registrations.map(r =>
-      r.user.toString() === userId ? { ...r.toObject(), status: "Cancelled" } : r
+    // REMOVE user from registrations
+    event.registrations = event.registrations.filter(
+      (r) => r.user.toString() !== userId
     );
 
     await event.save();
@@ -250,3 +258,4 @@ export const cancelRegistration = async (req, res) => {
     res.status(500).json({ success: false, message: err.message });
   }
 };
+

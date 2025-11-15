@@ -172,7 +172,8 @@ const ManageEvents: React.FC = () => {
                             <Badge className={getStatusColor(event.status)}>{event.status}</Badge>
                             <Badge className={getModeColor(event.mode)}>{event.mode}</Badge>
                           </div>
-                          <CardTitle className="text-xl">{event.name}</CardTitle>
+                          <CardTitle className="text-2xl">{event.name}</CardTitle>
+                          <CardDescription className="text-xl text-black font-bold">{event.organizerName}</CardDescription>
                           <CardDescription className="line-clamp-2">{event.description}</CardDescription>
                         </CardHeader>
                         <CardContent>

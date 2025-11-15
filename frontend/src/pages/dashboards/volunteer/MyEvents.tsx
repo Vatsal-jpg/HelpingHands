@@ -1,8 +1,24 @@
 import DashboardSidebar from "@/components/DashboardSidebar";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useNavigate } from "react-router-dom";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Calendar, Award, Users, TrendingUp, MapPin, Clock, CheckCircle, User } from "lucide-react";
+import {
+  Calendar,
+  Award,
+  Users,
+  TrendingUp,
+  MapPin,
+  Clock,
+  CheckCircle,
+  User,
+} from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import axios from "axios";
@@ -12,11 +28,10 @@ const MyEvents = () => {
   const [events, setEvents] = useState([]);
   const [upcomingEvents, setUpcomingEvents] = useState([]);
   const [completedEvents, setCompletedEvents] = useState([]);
+   const navigate = useNavigate();
 
-  // const userId = localStorage.getItem("volunteer");
-  //  // must be stored at login
+  // MUST match your login storage key
   const userId = localStorage.getItem("userId");
-
 
   const sidebarLinks = [
     { name: "Dashboard", path: "/dashboard/volunteer", icon: <TrendingUp className="w-5 h-5" /> },
@@ -28,61 +43,54 @@ const MyEvents = () => {
   ];
 
   // ------------------------------------------------------
-  // FETCH REGISTERED EVENTS
+  // FETCH EVENTS (Corrected)
   // ------------------------------------------------------
-  useEffect(() => {
-  if (!userId) return;
-
   const fetchEvents = async () => {
-    try {
-      const res = await fetch(`http://localhost:5001/api/events/registered/${userId}`, {
-        credentials: "include",
-      });
+  if (!userId) {
+    console.error("No userId found in localStorage");
+    return;
+  }
 
-      const data = await res.json();
-      if (data.success) {
-        setEvents(data.data);
-      } else {
-        console.error(data.message);
-      }
-    } catch (err) {
-      console.error("Fetch error:", err);
-    }
-  };
+  try {
+    const token = localStorage.getItem("token");
 
-  fetchEvents();
-}, [userId]);
-
-  const fetchEvents = async () => {
-    try {
-      const res = await axios.get(`http://localhost:5001/api/events/registered/${userId}`, {
+    const res = await axios.get(
+      `http://localhost:5001/api/events/registered/${userId}`,
+      { 
         withCredentials: true,
-      });
+        headers: {
+          Authorization: `Bearer ${token}`,
+        }
+      }
+    );
 
-      const registered = res.data.data;
+    const registered = res.data.data || [];
+    console.log("REGISTERED EVENTS →", registered);
 
-      // Now separate upcoming vs completed
-      const now = new Date();
+    const now = new Date();
 
-      const upcoming = registered.filter((ev) => new Date(ev.startDate) > now);
-      const completed = registered.filter((ev) => new Date(ev.startDate) <= now);
+    const upcoming = registered.filter(ev => new Date(ev.startDate) > now);
+    const completed = registered.filter(ev => new Date(ev.startDate) <= now);
 
-      setEvents(registered);
-      setUpcomingEvents(upcoming);
-      setCompletedEvents(completed);
-    } catch (err) {
-      toast.error("Failed to load your events");
-    }
-  };
+    setEvents(registered);
+    setUpcomingEvents(upcoming);
+    setCompletedEvents(completed);
+
+  } catch (err) {
+    console.error(err.response?.data || err);
+    toast.error("Failed to load your events");
+  }
+};
+
 
   useEffect(() => {
     fetchEvents();
-  }, []);
+  }, [userId]);
 
   // ------------------------------------------------------
   // CANCEL REGISTRATION
   // ------------------------------------------------------
-  const handleCancel = async (eventId: string, eventTitle: string) => {
+  const handleCancel = async (eventId, eventTitle) => {
     try {
       await axios.put(
         `http://localhost:5001/api/events/${eventId}/cancel`,
@@ -91,18 +99,13 @@ const MyEvents = () => {
       );
 
       toast.success(`Cancelled registration for ${eventTitle}`);
-
-      // Refresh list
       fetchEvents();
     } catch (err) {
       toast.error("Unable to cancel registration");
     }
   };
 
-  // ------------------------------------------------------
-  // VIEW DETAILS (Navigate or Modal)
-  // ------------------------------------------------------
-  const handleViewDetails = (eventId: string) => {
+  const handleViewDetails = (eventId) => {
     window.location.href = `/dashboard/volunteer/event/${eventId}`;
   };
 
@@ -113,7 +116,9 @@ const MyEvents = () => {
       <main className="flex-1 p-8">
         <div className="mb-8">
           <h1 className="text-4xl font-bold mb-2">My Events</h1>
-          <p className="text-muted-foreground">Manage your volunteering activities</p>
+          <p className="text-muted-foreground">
+            Manage your volunteering activities
+          </p>
         </div>
 
         <Tabs defaultValue="upcoming" className="space-y-6">
@@ -122,11 +127,11 @@ const MyEvents = () => {
             <TabsTrigger value="completed">Completed</TabsTrigger>
           </TabsList>
 
-          {/* -------------------- UPCOMING ----------------------- */}
+          {/* Upcoming */}
           <TabsContent value="upcoming" className="space-y-6">
             {upcomingEvents.length === 0 && <p>No upcoming events</p>}
 
-            {upcomingEvents.map((event: any, index: number) => (
+            {upcomingEvents.map((event, index) => (
               <motion.div
                 key={event._id}
                 initial={{ opacity: 0, x: -20 }}
@@ -137,14 +142,17 @@ const MyEvents = () => {
                   <CardHeader>
                     <div className="flex items-start justify-between">
                       <div>
-                        <CardTitle className="text-xl mb-1">{event.title}</CardTitle>
+                        <CardTitle className="text-xl mb-1">{event.name}</CardTitle>
+                        <CardDescription>{event.organizerName}</CardDescription>
                         <CardDescription>{event.organizer?.name}</CardDescription>
+                        
                       </div>
                       <span className="px-3 py-1 text-xs font-medium rounded-full bg-green-100 text-green-700">
                         Registered
                       </span>
                     </div>
                   </CardHeader>
+
                   <CardContent>
                     <div className="space-y-2 mb-4">
                       <div className="flex items-center text-sm text-muted-foreground">
@@ -152,16 +160,26 @@ const MyEvents = () => {
                         {new Date(event.startDate).toDateString()}
                       </div>
 
+
                       <div className="flex items-center text-sm text-muted-foreground">
                         <MapPin className="w-4 h-4 mr-2" />
-                        {event.location}
+                        {[event.location, event.city, event.country].filter(Boolean).join(", ")}
                       </div>
                     </div>
+
                     <div className="flex gap-2">
-                      <Button variant="outline" className="flex-1" onClick={() => handleViewDetails(event._id)}>
+                      <Button
+                        variant="outline"
+                        className="flex-1"
+                        onClick={() => navigate(`/dashboard/volunteer/my-events/${event._id}`)}
+                      >
                         View Details
                       </Button>
-                      <Button variant="destructive" onClick={() => handleCancel(event._id, event.title)}>
+
+                      <Button
+                        variant="destructive"
+                        onClick={() => handleCancel(event._id, event.name)}
+                      >
                         Cancel Registration
                       </Button>
                     </div>
@@ -171,11 +189,11 @@ const MyEvents = () => {
             ))}
           </TabsContent>
 
-          {/* -------------------- COMPLETED ----------------------- */}
+          {/* Completed */}
           <TabsContent value="completed" className="space-y-6">
             {completedEvents.length === 0 && <p>No completed events</p>}
 
-            {completedEvents.map((event: any, index: number) => (
+            {completedEvents.map((event, index) => (
               <motion.div
                 key={event._id}
                 initial={{ opacity: 0, x: -20 }}
@@ -187,7 +205,7 @@ const MyEvents = () => {
                     <div className="flex items-start justify-between">
                       <div>
                         <CardTitle className="text-xl mb-1 flex items-center gap-2">
-                          {event.title}
+                          {event.name}
                           <CheckCircle className="w-5 h-5 text-green-500" />
                         </CardTitle>
                         <CardDescription>{event.organizer?.name}</CardDescription>
@@ -197,6 +215,7 @@ const MyEvents = () => {
                       </span>
                     </div>
                   </CardHeader>
+
                   <CardContent>
                     <div className="space-y-2 mb-4">
                       <div className="flex items-center text-sm text-muted-foreground">

@@ -31,6 +31,7 @@ const CreateNGOCampaign = () => {
   const [formData, setFormData] = useState({
     name: "",
     description: "",
+    organizerName: "",
     startDate: undefined as Date | undefined,
     endDate: undefined as Date | undefined,
     mode: "",
@@ -272,6 +273,18 @@ const response = await fetch("http://localhost:5001/api/events/create", {
                           value={formData.name}
                           onChange={(e) => handleInputChange("name", e.target.value)}
                           placeholder="Enter campaign name"
+                          className="bg-white/50 border-gray-200 focus:border-blue-300 transition-colors"
+                          required
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-700">
+                          NGO name*
+                        </label>
+                        <Input
+                          value={formData.organizerName}
+                          onChange={(e) => handleInputChange("organizerName", e.target.value)}
+                          placeholder="Your NGO Name"
                           className="bg-white/50 border-gray-200 focus:border-blue-300 transition-colors"
                           required
                         />

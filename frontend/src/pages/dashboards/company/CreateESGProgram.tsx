@@ -49,6 +49,7 @@ const CreateESGProgram = () => {
 
   const [formData, setFormData] = useState({
     name: "",
+    organizerName: "",
     description: "",
     startDate: undefined as Date | undefined,
     endDate: undefined as Date | undefined,
@@ -127,6 +128,7 @@ const CreateESGProgram = () => {
       ...formData,
       organizer: organizerId,
       organizerModel,
+      organizerName: formData.organizerName
     };
 
     const res = await fetch("http://localhost:5001/api/events/create", {
@@ -238,6 +240,18 @@ const CreateESGProgram = () => {
                         required
                       />
                     </div>
+                    <div className="space-y-2">
+  <label className="text-sm font-medium text-foreground">
+    Company / NGO Name *
+  </label>
+  <Input
+    value={formData.organizerName}
+    onChange={(e) => handleInputChange("organizerName", e.target.value)}
+    placeholder="Enter organizer name"
+    className="bg-background/50 border-border/50"
+    required
+  />
+</div>
 
                     <div className="space-y-2">
                       <label className="text-sm font-medium text-foreground">

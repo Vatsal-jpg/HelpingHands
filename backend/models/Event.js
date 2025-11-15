@@ -50,6 +50,12 @@ const eventSchema = new mongoose.Schema({
     required: true,
     refPath: "organizerModel",
   },
+  
+  organizerName: {
+  type: String,
+  required: true
+},
+
 
   organizerModel: {
     type: String,

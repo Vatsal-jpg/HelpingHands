@@ -97,17 +97,29 @@ const BrowseEvents = () => {
 
   // ✅ Filter events (show only those user not registered in)
  // ✅ Only show events where user is NOT registered
+// ✅ Show only future events AND user not registered
 const availableEvents = Array.isArray(events)
   ? events.filter((event) => {
-      if (!event.registrations || event.registrations.length === 0) return true;
+      const now = new Date();
+      const eventStart = new Date(event.startDate);
 
-      return !event.registrations.some((r) => {
+      // ❌ Skip expired events
+      if (eventStart < now) return false;
+
+      // ❌ Skip events where user is already registered
+      if (event.registrations?.some((r) => {
         const registeredUserId =
           typeof r.user === "string" ? r.user : r.user?._id;
         return registeredUserId === userId;
-      });
+      })) {
+        return false;
+      }
+
+      // ✅ Otherwise show it
+      return true;
     })
   : [];
+
 
 
   // ✅ Register user for an event
@@ -210,7 +222,9 @@ const availableEvents = Array.isArray(events)
                       />
                     </div>
                     <CardHeader>
-                      <CardTitle className="text-lg">{event.name}</CardTitle>
+                      <CardTitle className="text-2xl">{event.name}</CardTitle>
+                      <CardDescription className="text-xl text-black font-bold">{event.organizerName}</CardDescription>
+                      <CardTitle className="text-xs">{event.description}</CardTitle>
                       <CardDescription>{event.organizer?.name}</CardDescription>
                       <Badge className="bg-green-100 text-green-700 mt-2">
                         {event.mode}
@@ -228,7 +242,7 @@ const availableEvents = Array.isArray(events)
                         </div>
                         <div className="flex items-center">
                           <Users className="w-4 h-4 mr-2" />
-                          {event.totalRegistrations}/{event.capacity} Registered
+                          {event.registrations.length}/{event.capacity} Registered
                         </div>
                       </div>
 

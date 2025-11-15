@@ -56,6 +56,7 @@ const EditEvent: React.FC = () => {
     sdgGoals: [],
     beneficiaries: "",
     expectedImpact: "",
+    organizerName: "",
     images: [],
   });
 
@@ -101,6 +102,7 @@ setFormData({
   city: event.city || "",
   country: event.country || "",
   visibility: event.visibility || "Company",
+  organizerName: event.organizerName || "",
   capacity: event.capacity ? Number(event.capacity) : 0,
   esgPillars: Array.isArray(event.esgPillars) ? event.esgPillars : (event.esgPillars?.split(",") || []),
   sdgGoals: Array.isArray(event.sdgGoals) ? event.sdgGoals : (event.sdgGoals?.split(",").map((n: string) => Number(n)) || []),
@@ -206,6 +208,10 @@ setFormData({
                     <div className="space-y-2">
                       <label className="text-sm font-medium text-foreground">Program Name *</label>
                       <Input value={formData.name} onChange={(e) => handleInputChange("name", e.target.value)} placeholder="Enter program name" className="bg-background/50 border-border/50" required />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-foreground">Program Name *</label>
+                      <Input value={formData.organizerName} onChange={(e) => handleInputChange("name", e.target.value)} placeholder="Enter program name" className="bg-background/50 border-border/50" required />
                     </div>
                     <div className="space-y-2">
                       <label className="text-sm font-medium text-foreground">Visibility *</label>

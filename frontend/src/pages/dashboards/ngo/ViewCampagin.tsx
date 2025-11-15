@@ -21,6 +21,7 @@ import DashboardSidebar from "@/components/DashboardSidebar";
 interface EventData {
   name: string;
   description: string;
+  organizerName: string;
   startDate?: string;
   endDate?: string;
   mode: string;
@@ -105,6 +106,7 @@ const ViewCampaign: React.FC = () => {
                 <CardContent className="space-y-6">
                   <div className="grid md:grid-cols-2 gap-6">
                     <ReadonlyField label="campaign Name" value={event.name} />
+                    <ReadonlyField label="Organizer Name" value={event.organizerName} />
                     <ReadonlyField label="Visibility" value={event.visibility} />
                   </div>
                   <ReadonlyTextArea label="Description" value={event.description} />

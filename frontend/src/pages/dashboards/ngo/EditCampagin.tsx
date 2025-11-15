@@ -21,6 +21,7 @@ import DashboardSidebar from "@/components/DashboardSidebar";
 interface EventFormData {
   name: string;
   description: string;
+  organizerName: string;
   startDate?: Date;
   endDate?: Date;
   mode: string;
@@ -56,6 +57,7 @@ const EditCampaign: React.FC = () => {
     sdgGoals: [],
     beneficiaries: "",
     expectedImpact: "",
+    organizerName: "",
     images: [],
   });
 
@@ -74,12 +76,10 @@ const EditCampaign: React.FC = () => {
 
    const sidebarLinks = [
     { name: "Dashboard", path: "/dashboard/ngo", icon: <TrendingUp className="w-5 h-5" /> },
-    { name: "Create Campaign", path: "/dashboard/ngo/create-campaign", icon: <Plus className="w-5 h-5" /> },
-    {
-      name: "Manage Campaigns", path: "/dashboard/ngo/campaigns", icon: <Calendar   className="w-5 h-5" />
-    },
-    { name: "Volunteer Management", path: "/dashboard/ngo/volunteers", icon: <Users className="w-5 h-5" /> },
-    { name: "Organization Profile", path: "/dashboard/ngo/profile", icon: <Building2 className="w-5 h-5" /> },
+    { name: "Create ESG Program", path: "/dashboard/ngo/create-program", icon: <Plus className="w-5 h-5" /> },
+    { name: "Manage Programs", path: "/dashboard/ngo/campaigns", icon: <Building2 className="w-5 h-5" /> },
+    { name: "Employee Participation", path: "/dashboard/ngo/employees", icon: <Users className="w-5 h-5" /> },
+    { name: "Profile", path: "/dashboard/ngo/profile", icon: <Users className="w-5 h-5" /> },
   ];
 
 
@@ -96,6 +96,7 @@ const EditCampaign: React.FC = () => {
         const event = data.data; // <--- use this
 setFormData({
   name: event.name || "",
+  organizerName: event.organizerName || "",
   description: event.description || "",
   startDate: event.startDate ? new Date(event.startDate) : undefined,
   endDate: event.endDate ? new Date(event.endDate) : undefined,
@@ -161,7 +162,7 @@ setFormData({
 
     if (res.ok) {
       alert("Program updated successfully!");
-      navigate("/dashboard/ngo/programs");
+      navigate("/dashboard/ngo/campaigns");
     } else {
       alert(`Failed to update: ${data.message}`);
     }
@@ -186,7 +187,7 @@ setFormData({
       <div className="flex-1 p-6">
         <div className="max-w-4xl mx-auto">
           <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-4 mb-8">
-            <Button variant="ghost" onClick={() => navigate("/dashboard/ngo/programs")} className="p-2 hover:bg-accent/10 transition-colors">
+            <Button variant="ghost" onClick={() => navigate("/dashboard/ngo/campaigns")} className="p-2 hover:bg-accent/10 transition-colors">
               <ArrowLeft className="w-5 h-5" />
             </Button>
             <div>
@@ -209,6 +210,10 @@ setFormData({
                     <div className="space-y-2">
                       <label className="text-sm font-medium text-foreground">Program Name *</label>
                       <Input value={formData.name} onChange={(e) => handleInputChange("name", e.target.value)} placeholder="Enter program name" className="bg-background/50 border-border/50" required />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-foreground">Organizer Name *</label>
+                      <Input value={formData.organizerName} onChange={(e) => handleInputChange("organizerName", e.target.value)} placeholder="Campaign Organizer name" className="bg-background/50 border-border/50" required />
                     </div>
                     <div className="space-y-2">
                       <label className="text-sm font-medium text-foreground">Visibility *</label>
