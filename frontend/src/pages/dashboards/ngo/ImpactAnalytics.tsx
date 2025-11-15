@@ -125,7 +125,7 @@ const ImpactAnalytics = () => {
             totalCampaigns: 24,
             totalVolunteers: 342,
             totalVolunteerHours: 5280,
-            totalFundsRaised: 125000,
+            totalFundsRaised: 125001,
             totalBeneficiaries: 8500,
             sdgGoalsAddressed: 8,
             esgDistribution: {

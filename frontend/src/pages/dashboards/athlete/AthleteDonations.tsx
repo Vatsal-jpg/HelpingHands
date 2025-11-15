@@ -45,7 +45,7 @@ const AthleteDonationsPage = () => {
     const fetchDonations = async () => {
       try {
         const token = localStorage.getItem("token");
-        const response = await axios.get("http://localhost:5000/api/athletes/donations", {
+        const response = await axios.get("http://localhost:5001/api/athletes/donations", {
           headers: { Authorization: `Bearer ${token}` },
         });
         setDonations(response.data.donations || []);
@@ -133,7 +133,7 @@ const AthleteDonationsPage = () => {
     try {
       const token = localStorage.getItem("token");
       await axios.post(
-        `http://localhost:5000/api/athletes/donations/${donation._id}/thank`,
+        `http://localhost:5001/api/athletes/donations/${donation._id}/thank`,
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );

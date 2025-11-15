@@ -91,6 +91,7 @@ export const AuthProvider = ({ children }) => {
         setToken(data.token);
         localStorage.setItem("token", data.token);
         localStorage.setItem("role", userRole);
+        localStorage.setItem("userId", data[userRole]._id); 
         return { success: true, message: data.message };
       }
     } catch (error) {

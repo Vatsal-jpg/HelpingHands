@@ -73,7 +73,7 @@ const BrowseEvents = () => {
         const currentUserId = decoded?.id;
         setUserId(currentUserId);
 
-        const response = await axios.get("http://localhost:5000/api/events/all", {
+        const response = await axios.get("http://localhost:5001/api/events/all", {
           headers: { Authorization: `Bearer ${token}` },
         });
 
@@ -124,7 +124,7 @@ const availableEvents = Array.isArray(events)
       const role = decoded?.role || decoded?.userModel || "Volunteer";
 
       await axios.post(
-        `http://localhost:5000/api/events/${eventId}/register`,
+        `http://localhost:5001/api/events/${eventId}/register`,
         { userId: currentUserId, userModel: role },
         { headers: { Authorization: `Bearer ${token}` } }
       );

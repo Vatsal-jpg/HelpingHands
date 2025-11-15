@@ -78,7 +78,7 @@ const VolunteerProfile = () => {
     const fetchProfile = async () => {
       try {
         const token = localStorage.getItem("token");
-        const res = await axios.get("http://localhost:5000/api/volunteers/profile-volunteer", {
+        const res = await axios.get("http://localhost:5001/api/volunteers/profile-volunteer", {
           headers: { Authorization: `Bearer ${token}` },
         });
         setVolunteer(res.data.volunteer);
@@ -108,7 +108,7 @@ const VolunteerProfile = () => {
     try {
       const token = localStorage.getItem("token");
       const res = await axios.put(
-        "http://localhost:5000/api/volunteers/update-profile",
+        "http://localhost:5001/api/volunteers/update-profile",
         formData,
         { headers: { Authorization: `Bearer ${token}` } }
       );

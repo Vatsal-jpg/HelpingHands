@@ -52,7 +52,7 @@ const AthleteAchievementsPage = () => {
     const fetchAchievements = async () => {
       try {
         const token = localStorage.getItem("token");
-        const response = await axios.get("http://localhost:5000/api/athletes/achievements", {
+        const response = await axios.get("http://localhost:5001/api/athletes/achievements", {
           headers: { Authorization: `Bearer ${token}` },
         });
         setAchievements(response.data.achievements);
@@ -95,7 +95,7 @@ const AthleteAchievementsPage = () => {
       if (editAchievement) {
         // Update achievement
         response = await axios.put(
-          `http://localhost:5000/api/athletes/achievements/${editAchievement._id}`,
+          `http://localhost:5001/api/athletes/achievements/${editAchievement._id}`,
           formData,
           { headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" } }
         );
@@ -105,7 +105,7 @@ const AthleteAchievementsPage = () => {
       } else {
         // Add new achievement
         response = await axios.post(
-          "http://localhost:5000/api/athletes/achievements",
+          "http://localhost:5001/api/athletes/achievements",
           formData,
           { headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" } }
         );
@@ -155,7 +155,7 @@ const AthleteAchievementsPage = () => {
   const handleDeleteAchievement = async (achievementId) => {
     try {
       const token = localStorage.getItem("token");
-      await axios.delete(`http://localhost:5000/api/athletes/achievements/${achievementId}`, {
+      await axios.delete(`http://localhost:5001/api/athletes/achievements/${achievementId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setAchievements(achievements.filter((ach) => ach._id !== achievementId));

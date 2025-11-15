@@ -71,7 +71,7 @@ const NGOProfile = () => {
     const fetchProfile = async () => {
       try {
         const token = localStorage.getItem("token");
-        const res = await axios.get("http://localhost:5000/api/ngos/profile-ngo", {
+        const res = await axios.get("http://localhost:5001/api/ngos/profile-ngo", {
           headers: { Authorization: `Bearer ${token}` },
         });
         setNGO(res.data.ngo);
@@ -101,7 +101,7 @@ const NGOProfile = () => {
     try {
       const token = localStorage.getItem("token");
       const res = await axios.put(
-        "http://localhost:5000/api/ngos/update-profile",
+        "http://localhost:5001/api/ngos/update-profile",
         formData,
         { headers: { Authorization: `Bearer ${token}` } }
       );

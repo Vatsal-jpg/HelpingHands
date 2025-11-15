@@ -61,7 +61,7 @@ const AthleteCampaignPage = () => {
     const fetchCampaign = async () => {
       try {
         const token = localStorage.getItem("token");
-        const response = await axios.get("http://localhost:5000/api/athletes/campaign", {
+        const response = await axios.get("http://localhost:5001/api/athletes/campaign", {
           headers: { Authorization: `Bearer ${token}` },
         });
         setCampaign({
@@ -124,7 +124,7 @@ const AthleteCampaignPage = () => {
       });
 
       const response = await axios.put(
-        "http://localhost:5000/api/athletes/campaign",
+        "http://localhost:5001/api/athletes/campaign",
         formData,
         { headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" } }
       );

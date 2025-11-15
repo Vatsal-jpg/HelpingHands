@@ -205,4 +205,48 @@ export const registerForEvent = async (req, res) => {
   }
 };
 
+export const getRegisteredEvents = async (req, res) => {
+  try {
+    const { userId } = req.params;
 
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(400).json({ success: false, message: "Invalid User ID" });
+    }
+
+    // Find events where this volunteer is registered
+    const events = await Event.find({
+      "registrations.user": userId,
+      "registrations.status": "Registered"
+    });
+
+    res.status(200).json({ success: true, data: events });
+  } catch (err) {
+    console.error("Error fetching registered events:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+export const cancelRegistration = async (req, res) => {
+  try {
+    const { eventId } = req.params;
+    const { userId } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(eventId) || !mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(400).json({ success: false, message: "Invalid IDs" });
+    }
+
+    const event = await Event.findById(eventId);
+    if (!event) return res.status(404).json({ success: false, message: "Event not found" });
+
+    event.registrations = event.registrations.map(r =>
+      r.user.toString() === userId ? { ...r.toObject(), status: "Cancelled" } : r
+    );
+
+    await event.save();
+
+    res.status(200).json({ success: true, message: "Registration cancelled" });
+  } catch (err) {
+    console.error("Cancel error:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+};

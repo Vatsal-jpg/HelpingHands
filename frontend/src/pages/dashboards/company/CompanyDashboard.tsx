@@ -25,7 +25,7 @@ const CompanyDashboard = () => {
   ];
 
   const activePrograms = [
-    { id: 1, title: "Green Office Initiative", employees: 45, budget: 25000, impact: "50% carbon reduction", status: "Active" },
+    { id: 1, title: "Green Office Initiative", employees: 45, budget: 25001, impact: "50% carbon reduction", status: "Active" },
     { id: 2, title: "Skills Training Workshop", employees: 32, budget: 18000, impact: "80 students trained", status: "Active" },
     { id: 3, title: "Community Garden Project", employees: 28, budget: 12000, impact: "5 gardens created", status: "Active" },
   ];

@@ -62,26 +62,26 @@ const AthleteDashboard = () => {
         if (!token) throw new Error("No authentication token found");
 
         // Fetch campaign
-        const campaignResponse = await axios.get("http://localhost:5000/api/athletes/campaign", {
+        const campaignResponse = await axios.get("http://localhost:5001/api/athletes/campaign", {
           headers: { Authorization: `Bearer ${token}` },
         });
         setCampaign(campaignResponse.data.campaign || null);
 
         // Fetch donations
-        const donationsResponse = await axios.get("http://localhost:5000/api/athletes/donations", {
+        const donationsResponse = await axios.get("http://localhost:5001/api/athletes/donations", {
           headers: { Authorization: `Bearer ${token}` },
         });
         setDonations(donationsResponse.data.donations || []);
 
         // Fetch achievements
-        const achievementsResponse = await axios.get("http://localhost:5000/api/athletes/achievements", {
+        const achievementsResponse = await axios.get("http://localhost:5001/api/athletes/achievements", {
           headers: { Authorization: `Bearer ${token}` },
         });
         setAchievements(achievementsResponse.data.achievements || []);
 
         // Fetch athlete profile for name (optional)
         try {
-          const profileResponse = await axios.get("http://localhost:5000/api/athletes/profile-athlete", {
+          const profileResponse = await axios.get("http://localhost:5001/api/athletes/profile-athlete", {
             headers: { Authorization: `Bearer ${token}` },
           });
           setAthleteName(profileResponse.data.athlete.name || "Athlete");

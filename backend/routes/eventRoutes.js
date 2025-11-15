@@ -6,6 +6,8 @@ import {
   updateEvent,
   deleteEvent,
   registerForEvent,
+  getRegisteredEvents,
+  cancelRegistration
 } from "../controllers/eventController.js";
 import { authenticate } from "../middleware/auth.js";
 
@@ -28,5 +30,10 @@ router.delete("/:eventId/delete", authenticate, deleteEvent);
 
 // Register for the event
 router.post("/:eventId/register", registerForEvent);
+
+router.get("/registered/:userId", authenticate, getRegisteredEvents);
+
+router.put("/:eventId/cancel", authenticate, cancelRegistration);
+
 
 export default router;

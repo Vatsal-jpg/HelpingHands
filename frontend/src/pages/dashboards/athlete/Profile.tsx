@@ -46,7 +46,7 @@ const AthleteProfilePage = () => {
     const fetchProfile = async () => {
       try {
         const token = localStorage.getItem("token");
-        const response = await axios.get("http://localhost:5000/api/athletes/profile-athlete", {
+        const response = await axios.get("http://localhost:5001/api/athletes/profile-athlete", {
           headers: { Authorization: `Bearer ${token}` },
         });
         setProfile(response.data.athlete);
@@ -90,7 +90,7 @@ const AthleteProfilePage = () => {
       }
 
       const response = await axios.patch(
-        "http://localhost:5000/api/athletes/update-profile",
+        "http://localhost:5001/api/athletes/update-profile",
         formData,
         { headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" } }
       );

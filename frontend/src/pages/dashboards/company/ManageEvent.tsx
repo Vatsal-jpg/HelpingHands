@@ -45,7 +45,7 @@ const ManageEvents: React.FC = () => {
     const fetchEvents = async () => {
       setLoading(true);
       try {
-        const response = await fetch("http://localhost:5000/api/events/all");
+        const response = await fetch("http://localhost:5001/api/events/all");
         const result = await response.json();
 
         // ✅ Filter events where organizerModel === "Company"

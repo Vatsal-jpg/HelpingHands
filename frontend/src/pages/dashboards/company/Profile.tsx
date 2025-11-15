@@ -68,7 +68,7 @@ const CompanyProfile = () => {
           toast.error("Please log in to view your profile");
           return;
         }
-        const res = await axios.get("http://localhost:5000/api/companies/profile-company", {
+        const res = await axios.get("http://localhost:5001/api/companies/profile-company", {
           headers: { Authorization: `Bearer ${token}` },
         });
         setCompany(res.data.company);
@@ -118,7 +118,7 @@ const CompanyProfile = () => {
       };
       console.log("Sending payload:", payload); // Debug payload
       const res = await axios.put(
-        "http://localhost:5000/api/companies/update-profile",
+        "http://localhost:5001/api/companies/update-profile",
         payload,
         { headers: { Authorization: `Bearer ${token}` } }
       );
