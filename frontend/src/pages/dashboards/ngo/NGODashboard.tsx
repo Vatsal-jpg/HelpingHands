@@ -13,7 +13,6 @@ const NGODashboard = () => {
     { name: "Create Campaign", path: "/dashboard/ngo/create-campaign", icon: <Plus className="w-5 h-5" /> },
     { name: "Manage Campaigns", path: "/dashboard/ngo/campaigns", icon: <Calendar className="w-5 h-5" /> },
     { name: "Volunteers", path: "/dashboard/ngo/volunteers", icon: <Users className="w-5 h-5" /> },
-    { name: "Funds Report", path: "/dashboard/ngo/funds", icon: <DollarSign className="w-5 h-5" /> },
     { name: "Organization Profile", path: "/dashboard/ngo/profile", icon: <Building2 className="w-5 h-5" /> },
 
   ];

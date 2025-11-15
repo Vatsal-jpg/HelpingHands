@@ -25,9 +25,7 @@ const CreateNGOCampaign = () => {
     { name: "Create Campaign", path: "/dashboard/ngo/create-campaign", icon: <Plus className="w-5 h-5" /> },
     { name: "Manage Campaigns", path: "/dashboard/ngo/campaigns", icon: <Heart className="w-5 h-5" /> },
     { name: "Volunteer Management", path: "/dashboard/ngo/volunteers", icon: <Users className="w-5 h-5" /> },
-    { name: "Impact Reports", path: "/dashboard/ngo/reports", icon: <Globe className="w-5 h-5" /> },
     { name: "Organization Profile", path: "/dashboard/ngo/profile", icon: <Building2 className="w-5 h-5" /> },
-    
   ];
 
   const [formData, setFormData] = useState({

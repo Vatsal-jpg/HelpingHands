@@ -197,11 +197,11 @@ const Onboarding = ({ role, onComplete }) => {
     }
 
     let endpoint = "";
-    if (role === "volunteer") endpoint = "http://localhost:5000/api/volunteers/onboarding";
-    else if (role === "ngo") endpoint = "http://localhost:5000/api/ngos/onboarding";
-    else if (role === "company") endpoint = "http://localhost:5000/api/companies/onboarding";
-    else if (role === "donor") endpoint = "http://localhost:5000/api/donors/onboarding";
-    else if (role === "athlete") endpoint = "http://localhost:5000/api/athletes/onboarding";
+    if (role === "volunteer") endpoint = "http://localhost:5001/api/volunteers/onboarding";
+    else if (role === "ngo") endpoint = "http://localhost:5001/api/ngos/onboarding";
+    else if (role === "company") endpoint = "http://localhost:5001/api/companies/onboarding";
+    else if (role === "donor") endpoint = "http://localhost:5001/api/donors/onboarding";
+    else if (role === "athlete") endpoint = "http://localhost:5001/api/athletes/onboarding";
 
     console.log(`🔗 POST ${endpoint}`);
 

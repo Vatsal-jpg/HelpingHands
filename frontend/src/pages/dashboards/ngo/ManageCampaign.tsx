@@ -33,13 +33,17 @@ const ManageCampaign: React.FC = () => {
   const [visibilityFilter, setVisibilityFilter] = useState<string>("all");
   const [loading, setLoading] = useState<boolean>(false);
 
+ 
   const sidebarLinks = [
     { name: "Dashboard", path: "/dashboard/ngo", icon: <TrendingUp className="w-5 h-5" /> },
     { name: "Create Campaign", path: "/dashboard/ngo/create-campaign", icon: <Plus className="w-5 h-5" /> },
-    { name: "Manage campaigns", path: "/dashboard/ngo/campaigns", icon: <Building2 className="w-5 h-5" /> },
-    { name: "Employee Participation", path: "/dashboard/ngo/employees", icon: <Users className="w-5 h-5" /> },
-    { name: "Profile", path: "/dashboard/ngo/profile", icon: <User className="w-5 h-5" /> },
+    {
+      name: "Manage Campaigns", path: "/dashboard/ngo/campaigns", icon: <Calendar   className="w-5 h-5" />
+    },
+    { name: "Volunteer Management", path: "/dashboard/ngo/volunteers", icon: <Users className="w-5 h-5" /> },
+    { name: "Organization Profile", path: "/dashboard/ngo/profile", icon: <Building2 className="w-5 h-5" /> },
   ];
+
 
   useEffect(() => {
     const fetchEvents = async () => {

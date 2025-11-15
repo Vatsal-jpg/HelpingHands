@@ -72,13 +72,16 @@ const EditCampaign: React.FC = () => {
 
   const beneficiariesOptions = ["Employees", "Local Community", "Students", "Public", "NGO Partners"];
 
-  const sidebarLinks = [
+   const sidebarLinks = [
     { name: "Dashboard", path: "/dashboard/ngo", icon: <TrendingUp className="w-5 h-5" /> },
-    { name: "Create ESG Program", path: "/dashboard/ngo/create-program", icon: <Plus className="w-5 h-5" /> },
-    { name: "Manage Programs", path: "/dashboard/ngo/programs", icon: <Building2 className="w-5 h-5" /> },
-    { name: "Employee Participation", path: "/dashboard/ngo/employees", icon: <Users className="w-5 h-5" /> },
-    { name: "Profile", path: "/dashboard/ngo/profile", icon: <Users className="w-5 h-5" /> },
+    { name: "Create Campaign", path: "/dashboard/ngo/create-campaign", icon: <Plus className="w-5 h-5" /> },
+    {
+      name: "Manage Campaigns", path: "/dashboard/ngo/campaigns", icon: <Calendar   className="w-5 h-5" />
+    },
+    { name: "Volunteer Management", path: "/dashboard/ngo/volunteers", icon: <Users className="w-5 h-5" /> },
+    { name: "Organization Profile", path: "/dashboard/ngo/profile", icon: <Building2 className="w-5 h-5" /> },
   ];
+
 
   useEffect(() => {
     if (!id) return;
