@@ -20,7 +20,7 @@ const CompanyDashboard = () => {
   const stats = [
     { label: "Active Programs", value: "5", icon: Building2, color: "text-blue-500" },
     { label: "Employee Volunteers", value: "127", icon: Users, color: "text-green-500" },
-    { label: "CSR Investment", value: "$125K", icon: Award, color: "text-purple-500" },
+    { label: "CSR Investment", value: "₹125K", icon: Award, color: "text-purple-500" },
     { label: "Impact Score", value: "8.5/10", icon: Award, color: "text-orange-500" },
   ];
 
@@ -124,7 +124,7 @@ const CompanyDashboard = () => {
                       </span>
                       <span className="flex items-center gap-1">
                         <Award className="w-4 h-4" />
-                        ${program.budget.toLocaleString()} budget
+                        ₹{program.budget.toLocaleString()} budget
                       </span>
                       <span className="text-accent">{program.impact}</span>
                     </div>
