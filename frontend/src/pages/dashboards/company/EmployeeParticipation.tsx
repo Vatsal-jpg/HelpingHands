@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, Filter, Users, Calendar, MapPin, Eye, Download, TrendingUp, Building2, DollarSign, Plus, User } from "lucide-react";
+import { Search, Filter, Users, Calendar, MapPin, Eye, Download, TrendingUp, Building2, DollarSign, Plus, User, Upload, X } from "lucide-react";
 import { format } from "date-fns";
 import DashboardSidebar from "@/components/DashboardSidebar";
 
@@ -36,7 +36,9 @@ const mockEvents = [
     participants: [
       { _id: "1", name: "John Smith", email: "john.smith@company.com", department: "Engineering", hours: 24, joinedAt: new Date("2024-01-20") },
       { _id: "2", name: "Sarah Johnson", email: "sarah.j@company.com", department: "Marketing", hours: 18, joinedAt: new Date("2024-01-22") },
-      { _id: "3", name: "Mike Chen", email: "mike.chen@company.com", department: "HR", hours: 32, joinedAt: new Date("2024-01-18") }
+      { _id: "3", name: "Mike Chen", email: "mike.chen@company.com", department: "HR", hours: 32, joinedAt: new Date("2024-01-18") },
+      { _id: "4", name: "Emily Davis", email: "emily.d@company.com", department: "Finance", hours: 40, joinedAt: new Date("2024-01-25") },
+      { _id: "5", name: "David Wilson", email: "david.w@company.com", department: "Operations", hours: 36, joinedAt: new Date("2024-01-28") }
     ]
   },
   {
@@ -59,7 +61,10 @@ const mockEvents = [
     createdAt: new Date("2024-01-10"),
     volunteerCount: 32,
     status: "upcoming",
-    participants: []
+    participants: [
+      { _id: "6", name: "Lisa Brown", email: "lisa.b@company.com", department: "Engineering", hours: 20, joinedAt: new Date("2024-01-30") },
+      { _id: "7", name: "Robert Taylor", email: "robert.t@company.com", department: "Marketing", hours: 15, joinedAt: new Date("2024-02-01") }
+    ]
   },
   {
     _id: "3",
@@ -82,8 +87,8 @@ const mockEvents = [
     volunteerCount: 28,
     status: "completed",
     participants: [
-      { _id: "4", name: "Emily Davis", email: "emily.d@company.com", department: "Finance", hours: 40, joinedAt: new Date("2024-01-25") },
-      { _id: "5", name: "David Wilson", email: "david.w@company.com", department: "Operations", hours: 36, joinedAt: new Date("2024-01-28") }
+      { _id: "8", name: "Maria Garcia", email: "maria.g@company.com", department: "HR", hours: 25, joinedAt: new Date("2024-01-15") },
+      { _id: "9", name: "James Miller", email: "james.m@company.com", department: "Finance", hours: 30, joinedAt: new Date("2024-01-18") }
     ]
   }
 ];
@@ -96,6 +101,9 @@ const EmployeeParticipation = () => {
   const [statusFilter, setStatusFilter] = useState("all");
   const [departmentFilter, setDepartmentFilter] = useState("all");
   const [loading, setLoading] = useState(false);
+  const [showEmployeeModal, setShowEmployeeModal] = useState(false);
+  const [uploadedEmployees, setUploadedEmployees] = useState([]);
+  const [filteredParticipants, setFilteredParticipants] = useState([]);
 
   // Sidebar links
   const sidebarLinks = [
@@ -103,8 +111,7 @@ const EmployeeParticipation = () => {
     { name: "Create ESG Program", path: "/dashboard/company/create-program", icon: <Plus className="w-5 h-5" /> },
     { name: "Manage Programs", path: "/dashboard/company/programs", icon: <Building2 className="w-5 h-5" /> },
     { name: "Employee Participation", path: "/dashboard/company/employees", icon: <Users className="w-5 h-5" /> },
-      { name: "Profile", path: "/dashboard/company/profile", icon: <User className="w-5 h-5" /> },
-
+    { name: "Profile", path: "/dashboard/company/profile", icon: <User className="w-5 h-5" /> },
   ];
 
   // Departments for filtering
@@ -118,21 +125,30 @@ const EmployeeParticipation = () => {
     return matchesSearch && matchesStatus;
   });
 
-  const filteredParticipants = selectedEvent?.participants?.filter(participant => {
-    const matchesDepartment = departmentFilter === "all" || participant.department === departmentFilter;
-    const matchesSearch = participant.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         participant.email.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesDepartment && matchesSearch;
-  }) || [];
+  // Update filtered participants when filters change
+  useEffect(() => {
+    if (selectedEvent) {
+      const participants = selectedEvent.participants.filter(participant => {
+        const matchesDepartment = departmentFilter === "all" || participant.department === departmentFilter;
+        const matchesSearch = participant.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                             participant.email.toLowerCase().includes(searchTerm.toLowerCase());
+        return matchesDepartment && matchesSearch;
+      });
+      setFilteredParticipants(participants);
+    }
+  }, [selectedEvent, departmentFilter, searchTerm]);
 
   const handleViewEventDetails = (event) => {
     setSelectedEvent(event);
+    setFilteredParticipants(event.participants);
   };
 
   const handleBackToEvents = () => {
     setSelectedEvent(null);
     setSearchTerm("");
     setDepartmentFilter("all");
+    setUploadedEmployees([]);
+    setFilteredParticipants([]);
   };
 
   const handleExportData = () => {
@@ -156,6 +172,60 @@ const EmployeeParticipation = () => {
     link.download = `${selectedEvent.name.replace(/\s+/g, "_")}_participants.csv`;
     link.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleFileUpload = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const csvContent = e.target.result;
+        const lines = csvContent.split('\n');
+        const employees = [];
+
+        // Skip header row and process each line
+        for (let i = 1; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (line) {
+            // Assuming CSV format: Name,Email,Department (adjust as needed)
+            const [name, email, department] = line.split(',').map(field => field.trim());
+            if (name) {
+              employees.push({
+                name,
+                email: email || '',
+                department: department || 'Unknown'
+              });
+            }
+          }
+        }
+
+        setUploadedEmployees(employees);
+        filterParticipantsByUploadedEmployees(employees);
+        setShowEmployeeModal(false);
+      } catch (error) {
+        console.error('Error parsing CSV:', error);
+        alert('Error parsing CSV file. Please check the format.');
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const filterParticipantsByUploadedEmployees = (employees) => {
+    if (!selectedEvent) return;
+
+    const employeeNames = employees.map(emp => emp.name.toLowerCase());
+    const filtered = selectedEvent.participants.filter(participant => 
+      employeeNames.includes(participant.name.toLowerCase())
+    );
+    
+    setFilteredParticipants(filtered);
+  };
+
+  const clearEmployeeFilter = () => {
+    setUploadedEmployees([]);
+    setFilteredParticipants(selectedEvent?.participants || []);
   };
 
   const getStatusColor = (status) => {
@@ -252,8 +322,6 @@ const EmployeeParticipation = () => {
                     </p>
                   </div>
                 </motion.div>
-
-               
 
                 {/* Filters */}
                 <motion.div variants={itemVariants}>
@@ -438,15 +506,52 @@ const EmployeeParticipation = () => {
                       </div>
                     </div>
                   </div>
-                  <Button 
-                    onClick={handleExportData}
-                    className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg hover:shadow-xl transition-all duration-300"
-                    disabled={!selectedEvent.participants.length}
-                  >
-                    <Download className="w-4 h-4 mr-2" />
-                    Export CSV
-                  </Button>
+                  <div className="flex gap-3">
+                    <Button 
+                      onClick={() => setShowEmployeeModal(true)}
+                      variant="outline"
+                      className="border-accent/50 text-accent hover:bg-accent/10 transition-all"
+                    >
+                      <Upload className="w-4 h-4 mr-2" />
+                      See Employee
+                    </Button>
+                    <Button 
+                      onClick={handleExportData}
+                      className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg hover:shadow-xl transition-all duration-300"
+                      disabled={!selectedEvent.participants.length}
+                    >
+                      <Download className="w-4 h-4 mr-2" />
+                      Export CSV
+                    </Button>
+                  </div>
                 </motion.div>
+
+                {/* Employee Filter Status */}
+                {uploadedEmployees.length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="flex items-center justify-between p-4 bg-accent/10 border border-accent/20 rounded-lg"
+                  >
+                    <div>
+                      <h3 className="font-semibold text-accent">
+                        Filtered by Uploaded Employee List
+                      </h3>
+                      <p className="text-sm text-muted-foreground">
+                        Showing {filteredParticipants.length} of {selectedEvent.participants.length} participants that match your uploaded list
+                      </p>
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={clearEmployeeFilter}
+                      className="border-accent/50 text-accent hover:bg-accent/10"
+                    >
+                      <X className="w-4 h-4 mr-2" />
+                      Clear Filter
+                    </Button>
+                  </motion.div>
+                )}
 
                 {/* Event Stats */}
                 <motion.div
@@ -513,9 +618,19 @@ const EmployeeParticipation = () => {
                 <motion.div variants={containerVariants}>
                   <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
                     <CardHeader>
-                      <CardTitle>Participants ({filteredParticipants.length})</CardTitle>
+                      <CardTitle>
+                        Participants ({filteredParticipants.length})
+                        {uploadedEmployees.length > 0 && (
+                          <Badge variant="secondary" className="ml-2 bg-accent/20 text-accent">
+                            Filtered
+                          </Badge>
+                        )}
+                      </CardTitle>
                       <CardDescription>
-                        Employees participating in this program
+                        {uploadedEmployees.length > 0 
+                          ? "Employees from your uploaded list who participated in this program"
+                          : "Employees participating in this program"
+                        }
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -578,12 +693,18 @@ const EmployeeParticipation = () => {
                               <Users className="w-10 h-10 text-muted-foreground" />
                             </div>
                             <h3 className="text-lg font-semibold text-foreground mb-2">
-                              No participants found
+                              {uploadedEmployees.length > 0 
+                                ? "No matching participants found"
+                                : "No participants found"
+                              }
                             </h3>
                             <p className="text-muted-foreground">
                               {searchTerm || departmentFilter !== "all" 
                                 ? "Try adjusting your filters to see more results."
-                                : "No employees have joined this program yet."}
+                                : uploadedEmployees.length > 0
+                                ? "None of the employees from your uploaded list participated in this program."
+                                : "No employees have joined this program yet."
+                              }
                             </p>
                           </motion.div>
                         )}
@@ -596,6 +717,80 @@ const EmployeeParticipation = () => {
           </AnimatePresence>
         </div>
       </div>
+
+      {/* Employee Upload Modal */}
+      <AnimatePresence>
+        {showEmployeeModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+            onClick={() => setShowEmployeeModal(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              className="bg-background border border-border rounded-lg p-6 w-full max-w-md"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold">Upload Employee List</h3>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowEmployeeModal(false)}
+                  className="h-8 w-8 p-0"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+              
+              <div className="space-y-4">
+                <div className="text-sm text-muted-foreground">
+                  <p>Upload a CSV file containing employee names to filter participants.</p>
+                  <p className="mt-2">Expected CSV format:</p>
+                  <code className="block bg-muted p-2 rounded text-xs mt-1">
+                    Name,Email,Department<br />
+                    John Smith,john.smith@company.com,Engineering<br />
+                    Sarah Johnson,sarah.j@company.com,Marketing
+                  </code>
+                </div>
+                
+                <div className="border-2 border-dashed border-border rounded-lg p-6 text-center">
+                  <Upload className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+                  <p className="text-sm font-medium mb-2">Upload CSV File</p>
+                  <p className="text-xs text-muted-foreground mb-4">
+                    Supports .csv files with employee data
+                  </p>
+                  <Input
+                    type="file"
+                    accept=".csv"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                    id="employee-csv-upload"
+                  />
+                  <Button asChild>
+                    <label htmlFor="employee-csv-upload" className="cursor-pointer">
+                      Choose File
+                    </label>
+                  </Button>
+                </div>
+                
+                <div className="flex justify-end gap-3 pt-4">
+                  <Button
+                    variant="outline"
+                    onClick={() => setShowEmployeeModal(false)}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
