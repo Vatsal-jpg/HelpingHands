@@ -1,7 +1,7 @@
 import DashboardSidebar from "@/components/DashboardSidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Heart, TrendingUp, Users, DollarSign, Award, LogOut, User, Download } from "lucide-react";
+import { Heart, TrendingUp, Users, DollarSign, Award, LogOut, User, Download, BaggageClaimIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import jsPDF from "jspdf";
@@ -12,16 +12,16 @@ const DonorDashboard = () => {
   const sidebarLinks = [
     { name: "Dashboard", path: "/dashboard/donor", icon: <TrendingUp className="w-5 h-5" /> },
     { name: "Browse Causes", path: "/dashboard/donor/causes", icon: <Heart className="w-5 h-5" /> },
-    { name: "Donation History", path: "/dashboard/donor/history", icon: <DollarSign className="w-5 h-5" /> },
+    { name: "Donation History", path: "/dashboard/donor/history", icon: <BaggageClaimIcon className="w-5 h-5" /> },
     { name: "Impact & Leaderboard", path: "/dashboard/donor/impact", icon: <Award className="w-5 h-5" /> },
     { name: "Profile", path: "/dashboard/donor/profile", icon: <User className="w-5 h-5" /> },
   ];
 
   const stats = [
-    { label: "Total Donated", value: "$2,450", icon: DollarSign, color: "text-green-500" },
+    { label: "Total Donated", value: "₹2,450", icon: BaggageClaimIcon, color: "text-green-500" },
     { label: "Causes Supported", value: "8", icon: Heart, color: "text-red-500" },
     { label: "Lives Impacted", value: "124", icon: Users, color: "text-blue-500" },
-    { label: "This Month", value: "$350", icon: TrendingUp, color: "text-purple-500" },
+    { label: "This Month", value: "₹350", icon: TrendingUp, color: "text-purple-500" },
   ];
 
   const recentCauses = [
@@ -227,7 +227,7 @@ const DonorDashboard = () => {
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="font-bold text-2xl text-accent">${cause.amount}</div>
+                    <div className="font-bold text-2xl text-accent">₹{cause.amount}</div>
                     <Button 
                       variant="outline" 
                       size="sm" 

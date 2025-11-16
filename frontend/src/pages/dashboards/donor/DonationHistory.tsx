@@ -1,18 +1,18 @@
 import DashboardSidebar from "@/components/DashboardSidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Heart, TrendingUp, Award, DollarSign, Download, FileText, User } from "lucide-react";
+import { Heart, TrendingUp, Award, DollarSign, Download, FileText, User, BaggageClaim } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import jsPDF from "jspdf";
 
 const DonationHistory = () => {
   const sidebarLinks = [
     { name: "Dashboard", path: "/dashboard/donor", icon: <TrendingUp className="w-5 h-5" /> },
     { name: "Browse Causes", path: "/dashboard/donor/causes", icon: <Heart className="w-5 h-5" /> },
-    { name: "Donation History", path: "/dashboard/donor/history", icon: <DollarSign className="w-5 h-5" /> },
+    { name: "Donation History", path: "/dashboard/donor/history", icon: <BaggageClaim className="w-5 h-5" /> },
     { name: "Impact & Leaderboard", path: "/dashboard/donor/impact", icon: <Award className="w-5 h-5" /> },
-        { name: "Profile", path: "/dashboard/donor/profile", icon: <User className="w-5 h-5" /> },
-
+    { name: "Profile", path: "/dashboard/donor/profile", icon: <User className="w-5 h-5" /> },
   ];
 
   const donations = [
@@ -26,8 +26,169 @@ const DonationHistory = () => {
 
   const totalDonated = donations.reduce((sum, donation) => sum + donation.amount, 0);
 
+  // Function to generate and download PDF receipt
+  const downloadPDFReceipt = (donation) => {
+    // Create new PDF document
+    const pdf = new jsPDF();
+    
+    // Set PDF properties
+    pdf.setProperties({
+      title: `Helping Hand Receipt - ${donation.title}`,
+      subject: 'Donation Receipt',
+      author: 'Helping Hand Foundation',
+      keywords: 'donation, receipt, charity, tax',
+      creator: 'Helping Hand Foundation'
+    });
+
+    // Add header with logo and organization name
+    pdf.setFillColor(59, 130, 246); // Blue color
+    pdf.rect(0, 0, 210, 30, 'F');
+    
+    // Header text
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFontSize(20);
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('Helping Hand Foundation', 105, 18, { align: 'center' });
+    
+    pdf.setFontSize(10);
+    pdf.setFont('helvetica', 'normal');
+    pdf.text('Making a Difference, One Donation at a Time', 105, 25, { align: 'center' });
+
+    // Reset text color
+    pdf.setTextColor(0, 0, 0);
+
+    // Add receipt title
+    pdf.setFontSize(16);
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('DONATION RECEIPT', 105, 45, { align: 'center' });
+
+    // Thank you message
+    pdf.setFontSize(12);
+    pdf.setFont('helvetica', 'italic');
+    pdf.setTextColor(59, 130, 246);
+    pdf.text('Thank you for your generous donation!', 105, 55, { align: 'center' });
+
+    // Donation amount
+    pdf.setTextColor(5, 150, 105);
+    pdf.setFontSize(24);
+    pdf.setFont('helvetica', 'bold');
+    pdf.text(`₹${donation.amount}`, 105, 70, { align: 'center' });
+
+    // Reset text color
+    pdf.setTextColor(0, 0, 0);
+
+    // Receipt details section
+    pdf.setFontSize(12);
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('RECEIPT DETAILS', 20, 90);
+    
+    pdf.setDrawColor(59, 130, 246);
+    pdf.line(20, 92, 80, 92);
+
+    // Receipt details content
+    pdf.setFont('helvetica', 'normal');
+    let yPosition = 100;
+    
+    const details = [
+      { label: 'Receipt ID:', value: donation.receiptId },
+      { label: 'Donation ID:', value: `#${donation.id.toString().padStart(6, '0')}` },
+      { label: 'Date:', value: donation.date },
+      { label: 'Cause:', value: donation.title },
+      { label: 'NGO:', value: donation.ngo },
+      { label: 'Impact:', value: donation.impact },
+      { label: 'Status:', value: donation.status },
+      { label: 'Payment Method:', value: 'Credit Card ending in ****1234' },
+    ];
+
+    details.forEach(detail => {
+      pdf.setFont('helvetica', 'bold');
+      pdf.text(detail.label, 25, yPosition);
+      pdf.setFont('helvetica', 'normal');
+      pdf.text(detail.value, 70, yPosition);
+      yPosition += 8;
+    });
+
+    // Donor information section
+    yPosition += 10;
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('DONOR INFORMATION', 20, yPosition);
+    pdf.line(20, yPosition + 2, 85, yPosition + 2);
+    
+    yPosition += 12;
+    
+    const donorInfo = [
+      { label: 'Name:', value: 'John Doe' }, // Replace with actual donor data
+      { label: 'Email:', value: 'john.doe@email.com' },
+      { label: 'Address:', value: '123 Main Street, City, State 12345' },
+    ];
+
+    donorInfo.forEach(info => {
+      pdf.setFont('helvetica', 'bold');
+      pdf.text(info.label, 25, yPosition);
+      pdf.setFont('helvetica', 'normal');
+      pdf.text(info.value, 70, yPosition);
+      yPosition += 8;
+    });
+
+    // Tax information section
+    yPosition += 10;
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('TAX INFORMATION', 20, yPosition);
+    pdf.line(20, yPosition + 2, 65, yPosition + 2);
+    
+    yPosition += 12;
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(10);
+    const taxText = [
+      'Helping Hand Foundation is a registered 501(c)(3) organization.',
+      'Tax ID: 12-3456789',
+      'This receipt acknowledges your tax-deductible charitable contribution.',
+      'No goods or services were provided in exchange for this donation.',
+      `Receipt issued on: ${new Date().toLocaleDateString()}`
+    ];
+    
+    taxText.forEach(line => {
+      pdf.text(line, 25, yPosition);
+      yPosition += 6;
+    });
+
+    // Footer
+    const footerY = 270;
+    pdf.setDrawColor(200, 200, 200);
+    pdf.line(20, footerY, 190, footerY);
+    
+    pdf.setFontSize(9);
+    pdf.setTextColor(100, 100, 100);
+    pdf.setFont('helvetica', 'normal');
+    pdf.text('Helping Hand Foundation • 123 Charity Street, Hope City, HC 12345', 105, footerY + 8, { align: 'center' });
+    pdf.text('contact@helpinghand.org • (555) 123-HELP • www.helpinghand.org', 105, footerY + 14, { align: 'center' });
+
+    // Save the PDF
+    pdf.save(`HelpingHand_Receipt_${donation.receiptId}_${donation.title.replace(/\s+/g, '_')}.pdf`);
+    
+    // Show success toast
+    toast.success(`Receipt ${donation.receiptId} downloaded successfully!`);
+  };
+
+  // Function to download all receipts as a zip (placeholder - would need additional library)
+  const handleDownloadAllReceipts = () => {
+    toast.info("Downloading all receipts...");
+    
+    // Download receipts one by one (in real app, you might want to zip them)
+    donations.forEach((donation, index) => {
+      setTimeout(() => {
+        downloadPDFReceipt(donation);
+      }, index * 500); // Stagger downloads
+    });
+  };
+
   const handleDownloadReceipt = (receiptId: string, title: string) => {
-    toast.success(`Downloading receipt ${receiptId} for ${title}`);
+    const donation = donations.find(d => d.receiptId === receiptId);
+    if (donation) {
+      downloadPDFReceipt(donation);
+    } else {
+      toast.error("Receipt not found");
+    }
   };
 
   return (
@@ -49,8 +210,8 @@ const DonationHistory = () => {
           <CardContent>
             <div className="flex items-center gap-8">
               <div>
-                <DollarSign className="w-16 h-16 text-accent mb-2" />
-                <div className="text-4xl font-bold text-accent">${totalDonated.toLocaleString()}</div>
+                <BaggageClaim className="w-16 h-16 text-accent mb-2" />
+                <div className="text-4xl font-bold text-accent">₹{totalDonated.toLocaleString()}</div>
                 <div className="text-sm text-muted-foreground mt-1">Across {donations.length} donations</div>
               </div>
               <div className="flex-1 grid grid-cols-3 gap-4">
@@ -95,12 +256,13 @@ const DonationHistory = () => {
                       <div className="flex items-center gap-4 mt-1">
                         <span className="text-xs text-muted-foreground">{donation.date}</span>
                         <span className="text-xs text-accent">{donation.impact}</span>
+                        <span className="text-xs text-muted-foreground">ID: {donation.receiptId}</span>
                       </div>
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
                     <div className="text-right">
-                      <div className="text-2xl font-bold text-accent">${donation.amount}</div>
+                      <div className="text-2xl font-bold text-accent">₹{donation.amount}</div>
                       <span className="text-xs px-2 py-1 bg-green-100 text-green-700 rounded-full">
                         {donation.status}
                       </span>
@@ -122,7 +284,7 @@ const DonationHistory = () => {
                 <p className="text-sm text-muted-foreground">Need tax documentation?</p>
                 <p className="text-xs text-muted-foreground">All receipts are tax-deductible</p>
               </div>
-              <Button variant="outline">
+              <Button variant="outline" onClick={handleDownloadAllReceipts}>
                 <FileText className="w-4 h-4 mr-2" />
                 Download All Receipts
               </Button>

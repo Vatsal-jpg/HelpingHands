@@ -1,13 +1,13 @@
 import DashboardSidebar from "@/components/DashboardSidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Heart, TrendingUp, Award, DollarSign, Trophy, Users, User } from "lucide-react";
+import { Heart, TrendingUp, Award, DollarSign, Trophy, Users, User, BaggageClaim } from "lucide-react";
 import { motion } from "framer-motion";
 
 const DonorImpact = () => {
   const sidebarLinks = [
     { name: "Dashboard", path: "/dashboard/donor", icon: <TrendingUp className="w-5 h-5" /> },
     { name: "Browse Causes", path: "/dashboard/donor/causes", icon: <Heart className="w-5 h-5" /> },
-    { name: "Donation History", path: "/dashboard/donor/history", icon: <DollarSign className="w-5 h-5" /> },
+    { name: "Donation History", path: "/dashboard/donor/history", icon: <BaggageClaim className="w-5 h-5" /> },
     { name: "Impact & Leaderboard", path: "/dashboard/donor/impact", icon: <Award className="w-5 h-5" /> },
         { name: "Profile", path: "/dashboard/donor/profile", icon: <User className="w-5 h-5" /> },
 
@@ -133,7 +133,7 @@ const DonorImpact = () => {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="font-bold text-accent">${donor.amount.toLocaleString()}</div>
+                      <div className="font-bold text-accent">₹{donor.amount.toLocaleString()}</div>
                       <div className="text-xs text-muted-foreground">donated</div>
                     </div>
                   </motion.div>
@@ -169,7 +169,7 @@ const DonorImpact = () => {
               <div className="text-center p-4 rounded-lg bg-muted/30 opacity-50">
                 <Trophy className="w-12 h-12 mx-auto mb-2 text-muted-foreground" />
                 <div className="font-semibold">Platinum Donor</div>
-                <div className="text-xs text-muted-foreground">$10,000+ donated</div>
+                <div className="text-xs text-muted-foreground">₹10,000+ donated</div>
               </div>
             </div>
           </CardContent>
