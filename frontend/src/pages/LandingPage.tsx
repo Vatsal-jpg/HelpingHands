@@ -317,7 +317,7 @@ const LandingPage = () => {
   const stats = [
   { icon: Users, value: "50K+", label: "Active Volunteers", color: "from-green-500 to-emerald-500" },
   { icon: Heart, value: "1M+", label: "Lives Impacted", color: "from-green-500 to-emerald-500" },
-  { icon: TrendingUp, value: "$5M+", label: "Funds Raised", color: "from-green-500 to-emerald-500" },
+  { icon: TrendingUp, value: "₹5M+", label: "Funds Raised", color: "from-green-500 to-emerald-500" },
   { icon: Building2, value: "500+", label: "Partner NGOs", color: "from-green-500 to-emerald-500" },
 ];
 
@@ -735,7 +735,7 @@ const LandingPage = () => {
           viewport={{ once: true }}
           className="absolute -bottom-4 -left-4 bg-blue-500 text-white px-4 py-2 rounded-lg shadow-lg z-10"
         >
-          <span className="font-semibold">Since 2015</span>
+          <span className="font-semibold">Team Up!</span>
         </motion.div>
 
         {/* Progress Bar */}
@@ -797,7 +797,7 @@ const LandingPage = () => {
         {[
           { number: "50K+", label: "Volunteers" },
           { number: "100+", label: "Countries" },
-          { number: "$10M+", label: "Funds Raised" },
+          { number: "₹10M+", label: "Funds Raised" },
           { number: "1M+", label: "Lives Impacted" }
         ].map((stat, index) => (
           <motion.div
@@ -1104,7 +1104,7 @@ const LandingPage = () => {
             {/* Square Photo Section */}
             <div className="h-64 bg-gray-100 relative overflow-hidden">
               <img 
-                src="/sports-swimmer.jpg" 
+                src="image.png" 
                 alt="Priya Sharma - Swimmer"
                 className="w-full h-full object-cover"
               />
@@ -1258,7 +1258,7 @@ const LandingPage = () => {
             {/* Square Photo Section */}
             <div className="h-64 bg-gray-100 relative overflow-hidden">
               <img 
-                src="/sports-badminton.jpg" 
+                src="rajesh.png" 
                 alt="Rajesh Kumar - Badminton"
                 className="w-full h-full object-cover"
               />
@@ -1411,7 +1411,7 @@ const LandingPage = () => {
             {/* Square Photo Section */}
             <div className="h-64 bg-gray-100 relative overflow-hidden">
               <img 
-                src="/sports-archery.jpg" 
+                src="ananya.png" 
                 alt="Ananya Patel - Archery"
                 className="w-full h-full object-cover"
               />
