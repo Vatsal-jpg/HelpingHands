@@ -35,7 +35,7 @@ const Navbar = () => {
   };
 
   const navLinks = [
-    { name: "Donate", path: "/donate" },
+    { name: "Donate", path: "/auth/role-selection?mode=login" },
     { name: "Guide", section: "guide" },
     { name: "About", section: "about" },
     { name: "What We Do", section: "what-we-do" },

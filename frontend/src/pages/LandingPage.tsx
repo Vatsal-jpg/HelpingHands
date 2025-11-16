@@ -474,18 +474,21 @@ const LandingPage = () => {
   size="lg"
   variant="outline"
   className="bg-white text-gray-800 border-2 border-gray-200 hover:bg-green-500 hover:text-white hover:border-green-500 active:bg-green-600 active:border-green-600 active:scale-95 transform transition-all duration-200 shadow-sm hover:shadow-lg font-bold px-8 py-6 text-lg"
-  onClick={() => navigate("/donate")}
+  onClick={() => navigate("/auth/role-selection?mode=login")}
 >
   Donate Now
 </Button>
-              <Button
+           <Button
   size="lg"
   variant="outline"
   className="bg-white text-gray-700 border-2 border-gray-200 hover:bg-green-500 hover:text-white hover:border-green-500 active:bg-green-600 active:scale-95 transition-all duration-200 px-8 py-6 text-lg font-semibold"
-  onClick={() => navigate("/about")}
+  onClick={() => {
+    document.getElementById("about")?.scrollIntoView({ behavior: "smooth" });
+  }}
 >
   Learn More
 </Button>
+
             </div>
           </motion.div>
         </div>
