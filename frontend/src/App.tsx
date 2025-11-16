@@ -6,6 +6,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import LandingPage from "./pages/LandingPage";
 import NotFound from "./pages/NotFound";
 import Donate from "./pages/Donate";
+import Success from "./Success";
+import Failure from "./Failure";
 
 // Auth
 import RoleSelection from "./pages/auth/RoleSelection";
@@ -70,6 +72,8 @@ const App = () => (
             {/* Landing & Public Pages */}
             <Route path="/" element={<LandingPage />} />
             <Route path="/donate" element={<Donate />} />
+            <Route path="/success" element={<Success />} />
+            <Route path="/failure" element={<Failure />} />
             
             {/* Auth Routes */}
             <Route path="/auth/role-selection" element={<RoleSelection />} />

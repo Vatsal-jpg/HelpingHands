@@ -8,9 +8,14 @@ import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
-const BrowseCauses = () => {
-  const navigate = useNavigate();
+import { useStripeCheckout } from "@/hooks/useStripeCheckout";
+// const { redirectToCheckout } = useStripeCheckout();
 
+
+const BrowseCauses = () => {
+  
+  const navigate = useNavigate();
+ const { redirectToCheckout, loading, error } = useStripeCheckout();
   const sidebarLinks = [
     { name: "Dashboard", path: "/dashboard/donor", icon: <TrendingUp className="w-5 h-5" /> },
     { name: "Browse Causes", path: "/dashboard/donor/causes", icon: <Heart className="w-5 h-5" /> },
@@ -99,7 +104,7 @@ const BrowseCauses = () => {
                       </div>
                       <Button 
                         className="w-full bg-accent hover:bg-accent/90"
-                        onClick={() => handleDonate(cause.title)}
+                        onClick={() => redirectToCheckout(cause.id, 1000)}
                       >
                         <Heart className="w-4 h-4 mr-2" />
                         Donate Now

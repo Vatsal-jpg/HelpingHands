@@ -11,6 +11,7 @@ import ngoRoutes from "./routes/ngoRoutes.js";
 import companyRoutes from "./routes/companyRoutes.js";
 import eventRoutes from "./routes/eventRoutes.js";
 import athleteRoutes from "./routes/athleteRoutes.js";
+import paymentRoutes from "./routes/paymentRoutes.js";
 
 dotenv.config();
 
@@ -62,6 +63,7 @@ app.use("/api/ngos", ngoRoutes);
 app.use("/api/companies", companyRoutes);
 app.use("/api/athletes", athleteRoutes);
 app.use("/api/events", eventRoutes);
+app.use("/api/payments", paymentRoutes);
 // ---- Health Check ----
 app.get("/health", (req, res) => {
   logger.info("Health check requested");
