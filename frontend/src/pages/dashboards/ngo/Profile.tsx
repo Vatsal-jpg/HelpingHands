@@ -10,16 +10,17 @@ import { Input } from "@/components/ui/input";
 import { useCloudinaryUpload } from "@/hooks/useCloudinaryUpload";
 import { Link, useLocation } from "react-router-dom";
 import Select from "@/components/ui/Selects";
-import { TrendingUp, Calendar, Users, DollarSign, User } from "lucide-react";
+import { TrendingUp, Calendar, Users, DollarSign, User, Plus, Building2 } from "lucide-react";
 import DashboardSidebar from "@/components/DashboardSidebar";
 
 const sidebarLinks = [
-  { name: "Dashboard", path: "/dashboard/ngo", icon: <TrendingUp className="w-5 h-5" /> },
-  { name: "Manage Events", path: "/dashboard/ngo/events", icon: <Calendar className="w-5 h-5" /> },
-  { name: "Volunteers", path: "/dashboard/ngo/volunteers", icon: <Users className="w-5 h-5" /> },
-  { name: "Donations", path: "/dashboard/ngo/donations", icon: <DollarSign className="w-5 h-5" /> },
-  { name: "Profile", path: "/dashboard/ngo/profile", icon: <User className="w-5 h-5" /> },
-];
+    { name: "Dashboard", path: "/dashboard/ngo", icon: <TrendingUp className="w-5 h-5" /> },
+    { name: "Create Campaign", path: "/dashboard/ngo/create-campaign", icon: <Plus className="w-5 h-5" /> },
+    { name: "Manage Campaigns", path: "/dashboard/ngo/campaigns", icon: <Calendar className="w-5 h-5" /> },
+    { name: "Volunteers", path: "/dashboard/ngo/volunteers", icon: <Users className="w-5 h-5" /> },
+    { name: "Organization Profile", path: "/dashboard/ngo/profile", icon: <Building2 className="w-5 h-5" /> },
+
+  ];
 
 // Predefined options
 const eventTypes = [

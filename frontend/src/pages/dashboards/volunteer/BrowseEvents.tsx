@@ -17,6 +17,8 @@ import {
   MapPin,
   X,
   User,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
@@ -43,6 +45,7 @@ interface Event {
   organizer: { name: string };
   registrations: Registration[];
   totalRegistrations: number;
+  images: string[];
 }
 
 const BrowseEvents = () => {
@@ -51,6 +54,7 @@ const BrowseEvents = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0); // Track current image
 
   const sidebarLinks = [
     { name: "Dashboard", path: "/dashboard/volunteer", icon: <TrendingUp className="w-5 h-5" /> },
@@ -96,31 +100,29 @@ const BrowseEvents = () => {
   }, []);
 
   // ✅ Filter events (show only those user not registered in)
- // ✅ Only show events where user is NOT registered
-// ✅ Show only future events AND user not registered
-const availableEvents = Array.isArray(events)
-  ? events.filter((event) => {
-      const now = new Date();
-      const eventStart = new Date(event.startDate);
+  const availableEvents = Array.isArray(events)
+    ? events.filter((event) => {
+        const now = new Date();
+        const eventStart = new Date(event.startDate);
 
-      // ❌ Skip expired events
-      if (eventStart < now) return false;
+        // ❌ Skip expired events
+        if (eventStart < now) return false;
 
-      // ❌ Skip events where user is already registered
-      if (event.registrations?.some((r) => {
-        const registeredUserId =
-          typeof r.user === "string" ? r.user : r.user?._id;
-        return registeredUserId === userId;
-      })) {
-        return false;
-      }
+        // ❌ Skip events where user is already registered
+        if (
+          event.registrations?.some((r) => {
+            const registeredUserId =
+              typeof r.user === "string" ? r.user : r.user?._id;
+            return registeredUserId === userId;
+          })
+        ) {
+          return false;
+        }
 
-      // ✅ Otherwise show it
-      return true;
-    })
-  : [];
-
-
+        // ✅ Otherwise show it
+        return true;
+      })
+    : [];
 
   // ✅ Register user for an event
   const handleRegister = async (eventId: string, eventName: string) => {
@@ -167,12 +169,25 @@ const availableEvents = Array.isArray(events)
 
   const openModal = (event: Event) => {
     setSelectedEvent(event);
+    setCurrentImageIndex(0); // Reset image index when opening modal
     setIsModalOpen(true);
   };
 
   const closeModal = () => {
     setSelectedEvent(null);
+    setCurrentImageIndex(0); // Reset image index when closing
     setIsModalOpen(false);
+  };
+
+  // ✅ Navigate images
+  const handlePrevImage = () => {
+    setCurrentImageIndex((prev) => Math.max(prev - 1, 0));
+  };
+
+  const handleNextImage = () => {
+    if (selectedEvent && selectedEvent.images) {
+      setCurrentImageIndex((prev) => Math.min(prev + 1, selectedEvent.images.length - 1));
+    }
   };
 
   return (
@@ -203,6 +218,8 @@ const availableEvents = Array.isArray(events)
                     (typeof r.user === "object" && r.user?._id === userId)
                 ) ?? false;
 
+              const imageCount = event.images && event.images.length > 1 ? event.images.length - 1 : 0;
+
               return (
                 <motion.div
                   key={event._id}
@@ -214,12 +231,17 @@ const availableEvents = Array.isArray(events)
                     className="cursor-pointer hover:shadow-lg border-2 border-green-200 hover:border-blue-300 transition-all"
                     onClick={() => openModal(event)}
                   >
-                    <div className="h-48 bg-gray-200 overflow-hidden">
+                    <div className="h-48 bg-gray-200 overflow-hidden relative">
                       <img
-                        src="/placeholder.jpg"
+                        src={event.images && event.images.length > 0 ? event.images[0] : "/placeholder.jpg"}
                         alt={event.name}
                         className="w-full h-full object-cover hover:scale-105 transition-transform"
                       />
+                      {imageCount > 0 && (
+                        <Badge className="absolute bottom-2 right-2 bg-black/70 text-white">
+                          +{imageCount}
+                        </Badge>
+                      )}
                     </div>
                     <CardHeader>
                       <CardTitle className="text-2xl">{event.name}</CardTitle>
@@ -285,12 +307,42 @@ const availableEvents = Array.isArray(events)
                 className="bg-white rounded-xl max-w-3xl w-full overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="relative h-56 bg-gray-200">
-                  <img
-                    src="/placeholder.jpg"
-                    alt={selectedEvent.name}
-                    className="w-full h-full object-cover"
-                  />
+                <div className="relative h-56 bg-gray-200 flex items-center justify-between">
+                  {selectedEvent.images && selectedEvent.images.length > 0 ? (
+                    <img
+                      src={selectedEvent.images[currentImageIndex]}
+                      alt={`${selectedEvent.name} ${currentImageIndex + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <img
+                      src="/placeholder.jpg"
+                      alt={selectedEvent.name}
+                      className="w-full h-full object-cover"
+                    />
+                  )}
+                  {selectedEvent.images && selectedEvent.images.length > 1 && (
+                    <>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="absolute left-3 top-1/2 transform -translate-y-1/2 bg-white/80 hover:bg-white"
+                        onClick={handlePrevImage}
+                        disabled={currentImageIndex === 0}
+                      >
+                        <ChevronLeft className="w-5 h-5" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="absolute right-3 top-1/2 transform -translate-y-1/2 bg-white/80 hover:bg-white"
+                        onClick={handleNextImage}
+                        disabled={currentImageIndex === selectedEvent.images.length - 1}
+                      >
+                        <ChevronRight className="w-5 h-5" />
+                      </Button>
+                    </>
+                  )}
                   <Button
                     variant="ghost"
                     size="icon"

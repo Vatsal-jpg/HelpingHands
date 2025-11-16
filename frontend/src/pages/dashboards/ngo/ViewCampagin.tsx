@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
-  CalendarIcon, ArrowLeft, Users, Target, Image as ImageIcon,
+  Calendar1Icon, CalendarIcon, ArrowLeft, Users, Target, Image as ImageIcon,
   Building2, TrendingUp, Plus
 } from "lucide-react";
 import { format } from "date-fns";
@@ -47,7 +47,7 @@ const ViewCampaign: React.FC = () => {
     { name: "Dashboard", path: "/dashboard/ngo", icon: <TrendingUp className="w-5 h-5" /> },
     { name: "Create Campaign", path: "/dashboard/ngo/create-campaign", icon: <Plus className="w-5 h-5" /> },
     {
-      name: "Manage Campaigns", path: "/dashboard/ngo/campaigns", icon: <Calendar   className="w-5 h-5" />
+      name: "Manage Campaigns", path: "/dashboard/ngo/campaigns", icon: <Calendar1Icon className="w-5 h-5" />
     },
     { name: "Volunteer Management", path: "/dashboard/ngo/volunteers", icon: <Users className="w-5 h-5" /> },
     { name: "Organization Profile", path: "/dashboard/ngo/profile", icon: <Building2 className="w-5 h-5" /> },

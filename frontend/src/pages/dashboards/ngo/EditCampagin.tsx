@@ -12,11 +12,12 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   CalendarIcon, ArrowLeft, Users, Target, Image as ImageIcon,
-  Building2, TrendingUp, Plus, Upload
+  Building2, TrendingUp, Plus, Calendar1Icon,
 } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import DashboardSidebar from "@/components/DashboardSidebar";
+import { useCloudinaryUpload } from "@/hooks/useCloudinaryUpload"; // Added import
 
 interface EventFormData {
   name: string;
@@ -41,6 +42,7 @@ const EditCampaign: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
+  const { uploadImage, uploading, error: uploadError } = useCloudinaryUpload(); // Initialize hook
 
   const [formData, setFormData] = useState<EventFormData>({
     name: "",
@@ -74,14 +76,15 @@ const EditCampaign: React.FC = () => {
 
   const beneficiariesOptions = ["Employees", "Local Community", "Students", "Public", "NGO Partners"];
 
-   const sidebarLinks = [
+  const sidebarLinks = [
     { name: "Dashboard", path: "/dashboard/ngo", icon: <TrendingUp className="w-5 h-5" /> },
-    { name: "Create ESG Program", path: "/dashboard/ngo/create-program", icon: <Plus className="w-5 h-5" /> },
-    { name: "Manage Programs", path: "/dashboard/ngo/campaigns", icon: <Building2 className="w-5 h-5" /> },
-    { name: "Employee Participation", path: "/dashboard/ngo/employees", icon: <Users className="w-5 h-5" /> },
-    { name: "Profile", path: "/dashboard/ngo/profile", icon: <Users className="w-5 h-5" /> },
+    { name: "Create Campaign", path: "/dashboard/ngo/create-campaign", icon: <Plus className="w-5 h-5" /> },
+    {
+      name: "Manage Campaigns", path: "/dashboard/ngo/campaigns", icon: <Calendar1Icon className="w-5 h-5" />
+    },
+    { name: "Volunteer Management", path: "/dashboard/ngo/volunteers", icon: <Users className="w-5 h-5" /> },
+    { name: "Organization Profile", path: "/dashboard/ngo/profile", icon: <Building2 className="w-5 h-5" /> },
   ];
-
 
   useEffect(() => {
     if (!id) return;
@@ -93,25 +96,25 @@ const EditCampaign: React.FC = () => {
         const data = await res.json();
         console.log("Fetched event:", data);
 
-        const event = data.data; // <--- use this
-setFormData({
-  name: event.name || "",
-  organizerName: event.organizerName || "",
-  description: event.description || "",
-  startDate: event.startDate ? new Date(event.startDate) : undefined,
-  endDate: event.endDate ? new Date(event.endDate) : undefined,
-  mode: event.mode || "",
-  location: event.location || "",
-  city: event.city || "",
-  country: event.country || "",
-  visibility: event.visibility || "ngo",
-  capacity: event.capacity ? Number(event.capacity) : 0,
-  esgPillars: Array.isArray(event.esgPillars) ? event.esgPillars : (event.esgPillars?.split(",") || []),
-  sdgGoals: Array.isArray(event.sdgGoals) ? event.sdgGoals : (event.sdgGoals?.split(",").map((n: string) => Number(n)) || []),
-  beneficiaries: event.beneficiaries || "",
-  expectedImpact: event.expectedImpact || "",
-  images: Array.isArray(event.images) ? event.images : [],
-});
+        const event = data.data;
+        setFormData({
+          name: event.name || "",
+          organizerName: event.organizerName || "",
+          description: event.description || "",
+          startDate: event.startDate ? new Date(event.startDate) : undefined,
+          endDate: event.endDate ? new Date(event.endDate) : undefined,
+          mode: event.mode || "",
+          location: event.location || "",
+          city: event.city || "",
+          country: event.country || "",
+          visibility: event.visibility || "ngo",
+          capacity: event.capacity ? Number(event.capacity) : 0,
+          esgPillars: Array.isArray(event.esgPillars) ? event.esgPillars : (event.esgPillars?.split(",") || []),
+          sdgGoals: Array.isArray(event.sdgGoals) ? event.sdgGoals : (event.sdgGoals?.split(",").map((n: string) => Number(n)) || []),
+          beneficiaries: event.beneficiaries || "",
+          expectedImpact: event.expectedImpact || "",
+          images: Array.isArray(event.images) ? event.images : [],
+        });
       } catch (err) {
         console.error(err);
         alert("Failed to fetch event details");
@@ -138,40 +141,39 @@ setFormData({
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  if (!id) return;
+    e.preventDefault();
+    if (!id) return;
 
-  try {
-    const token = localStorage.getItem("token"); // or wherever you store JWT after login
-    if (!token) {
-      alert("You must be logged in to update this program.");
-      return;
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        alert("You must be logged in to update this program.");
+        return;
+      }
+
+      const res = await fetch(`http://localhost:5001/api/events/${id}/update`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`,
+        },
+        body: JSON.stringify(formData),
+        credentials: "include",
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        alert("Program updated successfully!");
+        navigate("/dashboard/ngo/campaigns");
+      } else {
+        alert(`Failed to update: ${data.message}`);
+      }
+    } catch (err) {
+      console.error(err);
+      alert("An unexpected error occurred");
     }
-
-    const res = await fetch(`http://localhost:5001/api/events/${id}/update`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`, // <-- send token
-      },
-      body: JSON.stringify(formData),
-      credentials: "include", // if you also want to use cookies
-    });
-
-    const data = await res.json();
-
-    if (res.ok) {
-      alert("Program updated successfully!");
-      navigate("/dashboard/ngo/campaigns");
-    } else {
-      alert(`Failed to update: ${data.message}`);
-    }
-  } catch (err) {
-    console.error(err);
-    alert("An unexpected error occurred");
-  }
-};
-
+  };
 
   if (loading) return <div className="text-center mt-12">Loading...</div>;
 
@@ -221,7 +223,7 @@ setFormData({
                         <SelectTrigger className="bg-background/50 border-border/50"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="Private">Private</SelectItem>
-                          <SelectItem value="NGO">ngo</SelectItem>
+                          <SelectItem value="ngo">NGO</SelectItem>
                           <SelectItem value="Public">Public</SelectItem>
                         </SelectContent>
                       </Select>
@@ -360,7 +362,27 @@ setFormData({
                 <CardContent className="space-y-6">
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-foreground">Program Images</label>
-                    <Input type="file" multiple onChange={(e) => handleInputChange("images", Array.from(e.target.files || []).map(f => URL.createObjectURL(f)))} />
+                    <Input
+                      type="file"
+                      multiple
+                      onChange={async (e) => {
+                        const files = Array.from(e.target.files || []);
+                        const uploadedUrls = await Promise.all(
+                          files.map(async (file) => {
+                            const url = await uploadImage(file);
+                            return url;
+                          })
+                        );
+                        const validUrls = uploadedUrls.filter((url): url is string => url !== null);
+                        if (uploadedUrls.some(url => url === null)) {
+                          alert("Some images failed to upload: " + uploadError);
+                        }
+                        handleInputChange("images", validUrls);
+                      }}
+                      disabled={uploading}
+                    />
+                    {uploading && <p className="text-sm text-muted-foreground">Uploading images...</p>}
+                    {uploadError && <p className="text-sm text-destructive">{uploadError}</p>}
                     <div className="flex gap-2 flex-wrap mt-2">
                       {formData.images.map((img, idx) => <img key={idx} src={img} alt="Program" className="w-20 h-20 object-cover rounded" />)}
                     </div>

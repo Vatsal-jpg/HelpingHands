@@ -37,7 +37,6 @@ const AthleteProfilePage = () => {
     { name: "My Campaign", path: "/dashboard/athlete/campaign", icon: <Target className="w-5 h-5" /> },
     { name: "Donations", path: "/dashboard/athlete/donations", icon: <Heart className="w-5 h-5" /> },
     { name: "Achievements", path: "/dashboard/athlete/achievements", icon: <Trophy className="w-5 h-5" /> },
-    { name: "Updates", path: "/dashboard/athlete/updates", icon: <Bell className="w-5 h-5" /> },
     { name: "Profile", path: "/dashboard/athlete/profile", icon: <User className="w-5 h-5" /> },
   ];
 

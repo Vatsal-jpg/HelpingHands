@@ -36,7 +36,6 @@ const AthleteAchievementsPage = () => {
     { name: "My Campaign", path: "/dashboard/athlete/campaign", icon: <Target className="w-5 h-5" /> },
     { name: "Donations", path: "/dashboard/athlete/donations", icon: <Heart className="w-5 h-5" /> },
     { name: "Achievements", path: "/dashboard/athlete/achievements", icon: <Trophy className="w-5 h-5" /> },
-    { name: "Updates", path: "/dashboard/athlete/updates", icon: <Bell className="w-5 h-5" /> },
     { name: "Profile", path: "/dashboard/athlete/profile", icon: <User className="w-5 h-5" /> },
   ];
 
@@ -77,64 +76,63 @@ const AthleteAchievementsPage = () => {
   };
 
   // Add or update achievement
-  const handleAddAchievement = async () => {
-    try {
-      const token = localStorage.getItem("token");
-      const formData = new FormData();
-      formData.append("title", newAchievement.title);
-      formData.append("date", newAchievement.date);
-      formData.append("location", newAchievement.location);
-      formData.append("sport", newAchievement.sport);
-      formData.append("description", newAchievement.description);
-      formData.append("type", newAchievement.type);
-      if (newAchievement.image) {
-        formData.append("image", newAchievement.image);
-      }
+// Add or update achievement
+const handleAddAchievement = async () => {
+  try {
+    const token = localStorage.getItem("token");
+    const achievementData = {
+      title: newAchievement.title,
+      date: newAchievement.date,
+      location: newAchievement.location,
+      sport: newAchievement.sport,
+      description: newAchievement.description,
+      type: newAchievement.type,
+    };
 
-      let response;
-      if (editAchievement) {
-        // Update achievement
-        response = await axios.put(
-          `http://localhost:5001/api/athletes/achievements/${editAchievement._id}`,
-          formData,
-          { headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" } }
-        );
-        setAchievements(
-          achievements.map((ach) => (ach._id === editAchievement._id ? response.data.achievement : ach))
-        );
-      } else {
-        // Add new achievement
-        response = await axios.post(
-          "http://localhost:5001/api/athletes/achievements",
-          formData,
-          { headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" } }
-        );
-        setAchievements([...achievements, response.data.achievement]);
-      }
-
-      // Update stats
-      setStats({
-        totalAchievements: editAchievement ? stats.totalAchievements : stats.totalAchievements + 1,
-        goldMedals: response.data.stats.goldMedals,
-        worldRanking: response.data.stats.worldRanking || "N/A",
-        verified: achievements.filter((a) => a.verified).length + (response.data.achievement.verified ? 1 : 0),
-      });
-
-      setShowAddForm(false);
-      setEditAchievement(null);
-      setNewAchievement({
-        title: "",
-        date: "",
-        location: "",
-        sport: "",
-        description: "",
-        type: "medal",
-        image: null,
-      });
-    } catch (err) {
-      setError(err.response?.data?.message || "Failed to save achievement");
+    let response;
+    if (editAchievement) {
+      // Update achievement
+      response = await axios.patch(
+        `http://localhost:5001/api/athletes/achievements/${editAchievement._id}`,
+        achievementData,
+        { headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" } }
+      );
+      setAchievements(
+        achievements.map((ach) => (ach._id === editAchievement._id ? response.data.achievement : ach))
+      );
+    } else {
+      // Add new achievement
+      response = await axios.post(
+        "http://localhost:5001/api/athletes/achievements",
+        achievementData,
+        { headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" } }
+      );
+      setAchievements([...achievements, response.data.achievement]);
     }
-  };
+
+    // Update stats
+    setStats({
+      totalAchievements: editAchievement ? stats.totalAchievements : stats.totalAchievements + 1,
+      goldMedals: response.data.stats.goldMedals,
+      worldRanking: response.data.stats.worldRanking || "N/A",
+      verified: achievements.filter((a) => a.verified).length + (response.data.achievement.verified ? 1 : 0),
+    });
+
+    setShowAddForm(false);
+    setEditAchievement(null);
+    setNewAchievement({
+      title: "",
+      date: "",
+      location: "",
+      sport: "",
+      description: "",
+      type: "medal",
+      image: null,
+    });
+  } catch (err) {
+    setError(err.response?.data?.message || "Failed to save achievement");
+  }
+};
 
   // Start editing an achievement
   const handleEditAchievement = (achievement) => {

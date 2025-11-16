@@ -229,42 +229,106 @@ export const completeAthleteOnboarding = async (req, res) => {
 export const updateCampaign = async (req, res) => {
   try {
     const athleteId = req.athlete._id;
-    const { title, description, story, goalAmount, endDate, category, images, videoUrl } = req.body;
 
-    logger.info(`Campaign update attempt for athlete: ${req.athlete.email}`);
+    // Accept frontend fields
+    const {
+      title,
+      description,
+      story,
+      endDate,
+      startDate,
+      category,
+      images,
+      video,
+      videoUrl,
+      milestones,
+    } = req.body;
+
+    // Accept BOTH fundingGoal (frontend) AND goalAmount (schema)
+    const goal = req.body.fundingGoal ?? req.body.goalAmount;
 
     const athlete = await Athlete.findById(athleteId);
     if (!athlete) {
       return res.status(404).json({ success: false, message: "Athlete not found" });
     }
 
-    // Update campaign object
-    athlete.campaign = {
-      ...athlete.campaign,
-      title: title || athlete.campaign.title,
-      description: description || athlete.campaign.description,
-      story: story || athlete.campaign.story,
-      goalAmount: goalAmount || athlete.campaign.goalAmount,
-      endDate: endDate || athlete.campaign.endDate,
-      category: category || athlete.campaign.category,
-      images: images || athlete.campaign.images,
-      videoUrl: videoUrl || athlete.campaign.videoUrl,
-      status: athlete.campaign.status || "active",
-    };
+    // ---- UPDATE CAMPAIGN FIELDS ----
+    athlete.campaign.title = title ?? athlete.campaign.title;
+    athlete.campaign.description = description ?? athlete.campaign.description;
+    athlete.campaign.story = story ?? athlete.campaign.story;
 
+    // FUNDING GOAL
+    if (goal !== undefined) {
+      athlete.campaign.goalAmount = Number(goal);
+    }
+
+    // DATES — avoid Invalid Date
+if (startDate !== undefined) {
+  if (startDate === "") {
+    athlete.campaign.startDate = "";
+  } else {
+    const parsedStart = new Date(startDate);
+    if (!isNaN(parsedStart)) athlete.campaign.startDate = parsedStart;
+  }
+}
+
+if (endDate !== undefined) {
+  if (endDate === "") {
+    athlete.campaign.endDate = "";
+  } else {
+    const parsedEnd = new Date(endDate);
+    if (!isNaN(parsedEnd)) athlete.campaign.endDate = parsedEnd;
+  }
+}
+
+
+    // CATEGORY
+    athlete.campaign.category = category ?? athlete.campaign.category;
+
+    // IMAGES
+    if (images !== undefined) {
+      athlete.campaign.images = Array.isArray(images) ? images : [images];
+    }
+
+    // VIDEO (accept both `video` and `videoUrl`)
+    athlete.campaign.videoUrl = videoUrl ?? video ?? athlete.campaign.videoUrl;
+
+    // MILESTONES
+    if (milestones !== undefined) {
+      try {
+        const parsed = Array.isArray(milestones)
+          ? milestones
+          : JSON.parse(milestones);
+
+        athlete.campaign.milestones = parsed.map((m) => ({
+          amount: Number(m.amount),
+          description: m.label || m.description || "",
+          achieved: m.achieved ?? false,
+          achievedDate: m.achievedDate ?? null,
+        }));
+      } catch {
+        // ignore parse errors
+      }
+    }
+
+    // STATUS (preserve existing)
+    athlete.campaign.status = athlete.campaign.status || "active";
+
+    // SAVE
     await athlete.save();
-    logger.info(`Campaign updated for athlete: ${athlete.email}`);
 
     res.status(200).json({
       success: true,
       message: "Campaign updated successfully",
       campaign: athlete.campaign,
+      donations: athlete.donations,
     });
   } catch (error) {
-    logger.error(`Campaign update error: ${error.message}`);
+    console.error("Campaign update error:", error.message);
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
 
 // ✅ ADD DONATION (called when donor donates)
 export const addDonation = async (req, res) => {
@@ -448,10 +512,11 @@ export const updateAchievement = async (req, res) => {
     logger.info(`Achievement updated for athlete: ${athlete.email}`);
 
     res.status(200).json({
-      success: true,
-      message: "Achievement updated successfully",
-      achievement: athlete.achievements[achievementIndex],
-    });
+  success: true,
+  message: "Achievement updated successfully",
+  achievement: athlete.achievements[achievementIndex],
+  stats: athlete.stats // Add this line
+});
   } catch (error) {
     logger.error(`Update achievement error: ${error.message}`);
     res.status(500).json({ success: false, message: error.message });

@@ -52,7 +52,6 @@ const AthleteCampaignPage = () => {
     { name: "My Campaign", path: "/dashboard/athlete/campaign", icon: <Target className="w-5 h-5" /> },
     { name: "Donations", path: "/dashboard/athlete/donations", icon: <Heart className="w-5 h-5" /> },
     { name: "Achievements", path: "/dashboard/athlete/achievements", icon: <Trophy className="w-5 h-5" /> },
-    { name: "Updates", path: "/dashboard/athlete/updates", icon: <Bell className="w-5 h-5" /> },
     { name: "Profile", path: "/dashboard/athlete/profile", icon: <User className="w-5 h-5" /> },
   ];
 
@@ -105,54 +104,65 @@ const AthleteCampaignPage = () => {
   };
 
   // Save campaign updates
-  const handleSave = async () => {
-    try {
-      const token = localStorage.getItem("token");
-      const formData = new FormData();
-      formData.append("title", campaign.title);
-      formData.append("description", campaign.description);
-      formData.append("fundingGoal", campaign.fundingGoal.toString());
-      formData.append("endDate", campaign.endDate);
-      formData.append("category", campaign.category);
-      formData.append("story", campaign.story);
-      formData.append("video", campaign.video);
-      campaign.images.forEach((img, index) => formData.append(`existingImages[${index}]`, img));
-      newImages.forEach((img) => formData.append("images", img));
-      milestones.forEach((milestone, index) => {
-        formData.append(`milestones[${index}][amount]`, milestone.amount.toString());
-        formData.append(`milestones[${index}][label]`, milestone.label);
-      });
+const handleSave = async () => {
+  try {
+    const token = localStorage.getItem("token");
 
-      const response = await axios.put(
-        "http://localhost:5001/api/athletes/campaign",
-        formData,
-        { headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" } }
-      );
-      setCampaign({
-        title: response.data.campaign.title || "",
-        description: response.data.campaign.description || "",
-        fundingGoal: response.data.campaign.goalAmount || 0,
-        amountRaised: response.data.campaign.raisedAmount || 0,
-        endDate: response.data.campaign.endDate || "",
-        category: response.data.campaign.category || "",
-        story: response.data.campaign.story || "",
-        images: response.data.campaign.images || [],
-        video: response.data.campaign.videoUrl || "",
-        startDate: response.data.campaign.startDate || "",
-      });
-      setMilestones(
-        response.data.campaign.milestones?.map(m => ({
-          amount: m.amount || 0,
-          label: m.description || "",
-        })) || []
-      );
-      setDonationsCount(response.data.donations?.length || 0); // Update donations count
-      setNewImages([]);
-      setIsEditing(false);
-    } catch (err) {
-      setError(err.response?.data?.message || "Failed to update campaign");
-    }
-  };
+    // SEND PURE JSON
+    const payload = {
+      title: campaign.title || "",
+      description: campaign.description || "",
+      fundingGoal: campaign.fundingGoal || 0,
+      endDate: campaign.endDate || "",
+      category: campaign.category || "",
+      story: campaign.story || "",
+      video: campaign.video || "",
+      images: campaign.images || [],
+      milestones: milestones.map(m => ({
+        amount: m.amount || 0,
+        label: m.label || "",
+      })),
+    };
+
+    const response = await axios.patch(
+      "http://localhost:5001/api/athletes/campaign",
+      payload,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        }
+      }
+    );
+
+    setCampaign({
+      title: response.data.campaign.title || "",
+      description: response.data.campaign.description || "",
+      fundingGoal: response.data.campaign.goalAmount || 0,
+      amountRaised: response.data.campaign.raisedAmount || 0,
+      endDate: response.data.campaign.endDate || "",
+      category: response.data.campaign.category || "",
+      story: response.data.campaign.story || "",
+      images: response.data.campaign.images || [],
+      video: response.data.campaign.videoUrl || "",
+      startDate: response.data.campaign.startDate || "",
+    });
+
+    setMilestones(
+      response.data.campaign.milestones?.map(m => ({
+        amount: m.amount || 0,
+        label: m.description || "",
+      })) || []
+    );
+
+    setNewImages([]);
+    setIsEditing(false);
+
+  } catch (err) {
+    setError(err.response?.data?.message || "Failed to update campaign");
+  }
+};
+
 
   // Helper function to calculate days active
   const calculateDaysActive = (startDate: string): string => {

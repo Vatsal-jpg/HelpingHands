@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, Filter, Edit, Trash2, Eye, Users, Calendar, MapPin, Building2, Plus, TrendingUp, User } from "lucide-react";
+import { Search, Filter, Edit, Trash2, Eye, Users, Calendar, MapPin, Building2, Plus, TrendingUp, User, Calendar1Icon } from "lucide-react";
 import { format } from "date-fns";
 import DashboardSidebar from "@/components/DashboardSidebar";
 
@@ -39,7 +39,7 @@ const ManageCampaign: React.FC = () => {
     { name: "Dashboard", path: "/dashboard/ngo", icon: <TrendingUp className="w-5 h-5" /> },
     { name: "Create Campaign", path: "/dashboard/ngo/create-campaign", icon: <Plus className="w-5 h-5" /> },
     {
-      name: "Manage Campaigns", path: "/dashboard/ngo/campaigns", icon: <Calendar   className="w-5 h-5" />
+      name: "Manage Campaigns", path: "/dashboard/ngo/campaigns", icon: <Calendar1Icon className="w-5 h-5" />
     },
     { name: "Volunteer Management", path: "/dashboard/ngo/volunteers", icon: <Users className="w-5 h-5" /> },
     { name: "Organization Profile", path: "/dashboard/ngo/profile", icon: <Building2 className="w-5 h-5" /> },
