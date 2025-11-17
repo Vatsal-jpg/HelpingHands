@@ -16,7 +16,8 @@ import {
   postCampaignUpdate,
   getCampaignUpdates,
   getAthleteCampaign,
-  thankDonor // New import
+  thankDonor, // New import
+  getAllAthleteCampaigns
 } from '../controllers/athleteController.js';
 
 const router = express.Router();
@@ -39,6 +40,7 @@ router.get('/campaign', authenticate, getAthleteCampaign);
 router.patch('/campaign', authenticate, updateCampaign);
 router.post('/updates', authenticate, postCampaignUpdate);
 router.get('/updates', authenticate, getCampaignUpdates);
+router.get('/campaigns', getAllAthleteCampaigns)
 
 // Donations
 router.post('/donations/:athleteId', addDonation);
