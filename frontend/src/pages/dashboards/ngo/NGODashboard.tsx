@@ -1,7 +1,7 @@
 import DashboardSidebar from "@/components/DashboardSidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, Users, DollarSign, TrendingUp, Plus, LogOut, Building2 } from "lucide-react";
+import { Calendar, Users, DollarSign, TrendingUp, Plus, LogOut, Building2,IndianRupee } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 
@@ -20,7 +20,7 @@ const NGODashboard = () => {
   const stats = [
     { label: "Active Campaigns", value: "8", icon: Calendar, color: "text-blue-500" },
     { label: "Volunteers", value: "234", icon: Users, color: "text-green-500" },
-    { label: "Funds Raised", value: "$45.2K", icon: DollarSign, color: "text-purple-500" },
+    { label: "Funds Raised", value: "₹45.2K", icon: IndianRupee, color: "text-purple-500" },
     { label: "People Helped", value: "1,250", icon: TrendingUp, color: "text-orange-500" },
   ];
 
@@ -96,7 +96,7 @@ const NGODashboard = () => {
                         {campaign.volunteers}/{campaign.goal} volunteers
                       </span>
                       <span className="flex items-center gap-1">
-                        <DollarSign className="w-4 h-4" />
+                        <IndianRupee className="w-4 h-4" />
                         ${campaign.raised} raised
                       </span>
                       <span className="flex items-center gap-1">
@@ -128,7 +128,7 @@ const NGODashboard = () => {
           </Card>
           <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => navigate("/dashboard/ngo/funds")}>
             <CardHeader>
-              <DollarSign className="w-12 h-12 text-accent mb-2" />
+              <IndianRupee className="w-12 h-12 text-accent mb-2" />
               <CardTitle>Funds Report</CardTitle>
               <CardDescription>Track donations and expenses</CardDescription>
             </CardHeader>
