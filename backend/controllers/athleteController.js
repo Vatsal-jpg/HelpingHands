@@ -735,3 +735,55 @@ export const thankDonor = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+// ✅ GET ALL ATHLETE CAMPAIGNS
+export const getAllAthleteCampaigns = async (req, res) => {
+  try {
+    logger.info("Fetching all athlete campaigns");
+
+    const athletes = await Athlete.find({ "campaign.status": "draft" })
+      .select("name email campaign primarySport")
+      .lean();
+
+    const campaigns = athletes
+      // .filter((athlete) => athlete.campaign && athlete.campaign.title)
+      .map((athlete) => ({
+        athleteId: athlete._id,
+        athleteName: athlete.name,
+        athleteEmail: athlete.email,
+        primarySport: athlete.primarySport,
+        campaign: {
+          // title: athlete.campaign.title,
+          // description: athlete.campaign.description,
+          goalAmount: athlete.campaign.goalAmount,
+          raisedAmount: athlete.campaign.raisedAmount,
+          startDate: athlete.campaign.startDate,
+          endDate: athlete.campaign.endDate,
+          category: athlete.campaign.category,
+          images: athlete.campaign.images,
+          videoUrl: athlete.campaign.videoUrl,
+          status: athlete.campaign.status,
+          milestones: athlete.campaign.milestones,
+        },
+      }));
+
+    if (!campaigns.length) {
+      logger.info("No active campaigns found");
+      return res.status(200).json({
+        success: true,
+        message: "No active campaigns found",
+        campaigns: [],
+      });
+    }
+
+    logger.info(`Fetched ${campaigns.length} active campaigns`);
+    res.status(200).json({
+      success: true,
+      message: "Campaigns fetched successfully",
+      campaigns,
+    });
+  } catch (error) {
+    logger.error(`Get all campaigns error: ${error.message}`);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
